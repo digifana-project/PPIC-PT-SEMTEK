@@ -1,0 +1,88 @@
+const express = require('express');
+const cors = require('cors');
+require('dotenv').config();
+
+const authRoutes = require('./routes/authRoutes');
+const departemenRoutes = require('./routes/departemenRoutes');
+const prosesRoutes = require('./routes/prosesRoutes');
+const userRoutes = require('./routes/userRoutes');
+const customerRoutes = require('./routes/customerRoutes');
+const prioritasRoutes = require('./routes/prioritasRoutes');
+const mesinRoutes = require('./routes/mesinRoutes');
+const vendorRoutes = require('./routes/vendorRoutes');
+const spkRoutes = require('./routes/spkRoutes');
+const materialRoutes = require('./routes/materialRoutes');
+const workQueueRoutes = require('./routes/workQueueRoutes');
+const karyawanRoutes = require('./routes/karyawanRoutes');
+const subcontRoutes = require('./routes/subcontRoutes');
+const qcRoutes = require('./routes/qcRoutes');
+const deliveryRoutes = require('./routes/deliveryRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const tvRoutes = require('./routes/tvRoutes');
+
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+// Middlewares
+const corsOrigin = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim())
+  : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
+app.use(cors({ origin: corsOrigin }));
+app.use(express.json());
+
+// Base Route & Health Check
+app.get('/api/health', (req, res) => {
+  res.json({
+    status: 'online',
+    system: 'SEMTEK ProTrack API',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// API Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/departemen', departemenRoutes);
+app.use('/api/proses', prosesRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/customers', customerRoutes);
+app.use('/api/prioritas', prioritasRoutes);
+app.use('/api/mesin', mesinRoutes);
+app.use('/api/vendors', vendorRoutes);
+app.use('/api/spk', spkRoutes);
+app.use('/api/material', materialRoutes);
+app.use('/api/work-queue', workQueueRoutes);
+app.use('/api/karyawan', karyawanRoutes);
+app.use('/api/subcont', subcontRoutes);
+app.use('/api/qc', qcRoutes);
+app.use('/api/delivery', deliveryRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/tv', tvRoutes);
+
+// Global Error Handler
+app.use((err, req, res, next) => {
+  console.error('Unhandled Error:', err);
+  res.status(500).json({
+    success: false,
+    message: 'Internal server error.',
+    error: process.env.NODE_ENV === 'development' ? err.message : undefined,
+  });
+});
+
+// Serve Frontend Static Files in Production / Deployment mode
+const path = require('path');
+const frontendPath = path.join(__dirname, '../../frontend/dist');
+app.use(express.static(frontendPath));
+
+// Catch-all route to serve index.html for React Router
+app.use((req, res) => {
+  res.sendFile(path.join(frontendPath, 'index.html'));
+});
+
+// Start Server
+app.listen(PORT, () => {
+  console.log(`=========================================`);
+  console.log(`🚀 SEMTEK ProTrack Backend Server Active`);
+  console.log(`📡 URL: http://localhost:${PORT}`);
+  console.log(`=========================================`);
+});
