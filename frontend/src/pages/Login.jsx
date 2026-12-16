@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, User, Activity, AlertCircle, ArrowRight, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { Lock, User, Activity, AlertCircle, ArrowRight, Sun, Moon } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useThemeStore } from '../store/useThemeStore';
 import { apiRequest } from '../services/api';
@@ -28,6 +28,8 @@ export const Login = () => {
     ['Operator', 'operator', 'op123', '⚙️'],
   ];
 
+  // Quick-login demo dimatikan. Akun demo di Supabase tetap aktif untuk login manual;
+  // kredensial per role tercatat di Obsidian. Tombol demo dihapus saat finishing.
   const doLogin = async (u, p) => {
     setLoading(true);
     setError('');
@@ -126,31 +128,6 @@ export const Login = () => {
               <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
           </form>
-
-          {/* Quick demo login — template, dihapus saat finishing */}
-          <div className="mt-8 pt-6 border-t border-slate-800/80">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 font-heading mb-3 flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-brand-400" />
-                <span>Pilih Akun Demo (6 Role):</span>
-              </span>
-              <span className="text-[10px] text-slate-500 font-normal">Klik untuk langsung login</span>
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              {DEMO_USERS.map(([label, u, p, emoji]) => (
-                <button
-                  key={u}
-                  type="button"
-                  disabled={loading}
-                  onClick={() => doLogin(u, p)}
-                  className="p-2.5 rounded-xl bg-slate-800/50 hover:bg-slate-800 text-slate-300 text-left border border-slate-700/50 hover:border-brand-500/50 transition-all hover:scale-[1.02] group disabled:opacity-50"
-                >
-                  <div className="font-bold text-white font-heading group-hover:text-brand-400 transition-colors">{emoji} {label}</div>
-                  <div className="text-[10px] text-slate-400">{u}</div>
-                </button>
-              ))}
-            </div>
-          </div>
 
         </div>
 
