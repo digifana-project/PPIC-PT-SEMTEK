@@ -94,15 +94,15 @@ exports.getTracking = async (req, res) => {
       JOIN customers c ON c.id = s.customer_id
       LEFT JOIN prioritas p ON p.id = s.prioritas_id
       WHERE s.deleted_at IS NULL
-      ORDER BY p.level ASC NULLS LAST, s.tanggal_input DESC
+      ORDER BY p.level ASC, s.tanggal_input DESC
     `);
     const result = [];
     for (const s of spks) {
       const routingRes = await db.query(`
         SELECT sr.urutan_ke, sr.proses_id, mp.nama_proses, mp.tipe,
-               (SELECT status FROM activity_log a WHERE a.spk_id = s.id AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS status,
-               (SELECT catatan FROM activity_log a WHERE a.spk_id = s.id AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS catatan,
-               (SELECT created_at FROM activity_log a WHERE a.spk_id = s.id AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS waktu
+               (SELECT status FROM activity_log a WHERE a.spk_id = $1 AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS status,
+               (SELECT catatan FROM activity_log a WHERE a.spk_id = $1 AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS catatan,
+               (SELECT created_at FROM activity_log a WHERE a.spk_id = $1 AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS waktu
         FROM spk_routing sr JOIN master_proses mp ON mp.id = sr.proses_id
         WHERE sr.spk_id = $1 ORDER BY sr.urutan_ke ASC
       `, [s.id]);
