@@ -69,11 +69,12 @@ export const TvWorkshop = () => {
     }
   };
 
-  // Group active tasks by station/process
-  const laserTasks = (data.activeWorkQueue || []).filter(t => (t.nama_proses || '').toLowerCase().includes('laser'));
-  const bendingTasks = (data.activeWorkQueue || []).filter(t => (t.nama_proses || '').toLowerCase().includes('bending'));
-  const weldingTasks = (data.activeWorkQueue || []).filter(t => (t.nama_proses || '').toLowerCase().includes('welding') || (t.nama_proses || '').toLowerCase().includes('fabrikasi'));
-  const subcontTasks = (data.activeWorkQueue || []).filter(t => t.tipe_proses === 'subcont');
+  // Group active tasks by station/process — sinkron TV Live & TV2: satu sumber /tv/workshop
+  const queue = data.activeWorkQueue || data.queue || [];
+  const laserTasks = queue.filter(t => (t.nama_proses || '').toLowerCase().includes('laser'));
+  const bendingTasks = queue.filter(t => (t.nama_proses || '').toLowerCase().includes('bending'));
+  const weldingTasks = queue.filter(t => (t.nama_proses || '').toLowerCase().includes('welding') || (t.nama_proses || '').toLowerCase().includes('fabrikasi'));
+  const subcontTasks = queue.filter(t => t.tipe_proses === 'subcont' || !!t.nama_vendor);
 
   return (
     <div className="min-h-screen w-screen bg-slate-950 text-slate-100 p-4 sm:p-6 flex flex-col justify-between select-none font-sans overflow-x-hidden">

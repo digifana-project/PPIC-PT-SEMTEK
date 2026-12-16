@@ -90,19 +90,19 @@ BEGIN
     WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk1);
   INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan, created_at) VALUES
     (v_spk1, v_proc_laser, 'waiting', NULL, NULL, NULL, now() - interval '6 days'),
-    (v_spk1, v_proc_laser, 'running', v_owner, v_kry1, 'Cutting plat SS304 — demo', now() - interval '5 days' + interval '4 hours'),
+    (v_spk1, v_proc_laser, 'running', v_owner, v_kry1, 'Cutting plat SS304 — demo', now() - interval '5 days' - interval '4 hours'),
     (v_spk1, v_proc_laser, 'finished', v_owner, v_kry1, 'Selesai cutting', now() - interval '5 days'),
     (v_spk1, v_proc_bending, 'waiting', NULL, NULL, NULL, now() - interval '5 days'),
-    (v_spk1, v_proc_bending, 'running', v_owner, v_kry2, 'Bending 90 derajat — demo', now() - interval '4 days' + interval '3 hours'),
+    (v_spk1, v_proc_bending, 'running', v_owner, v_kry2, 'Bending 90 derajat — demo', now() - interval '4 days' - interval '3 hours'),
     (v_spk1, v_proc_bending, 'finished', v_owner, v_kry2, 'Selesai bending', now() - interval '4 days'),
     (v_spk1, v_proc_fab, 'waiting', NULL, NULL, NULL, now() - interval '4 days'),
-    (v_spk1, v_proc_fab, 'running', v_owner, v_kry3, 'Pengelasan TIG — demo', now() - interval '3 days' + interval '5 hours'),
+    (v_spk1, v_proc_fab, 'running', v_owner, v_kry3, 'Pengelasan TIG — demo', now() - interval '3 days' - interval '5 hours'),
     (v_spk1, v_proc_fab, 'finished', v_owner, v_kry3, 'Selesai fabrikasi', now() - interval '3 days')
   ON CONFLICT DO NOTHING;
   INSERT INTO employee_sessions (spk_id, proses_id, karyawan_id, started_at, finished_at, duration_minutes, is_finished) VALUES
-    (v_spk1, v_proc_laser, v_kry1, now() - interval '5 days' + interval '4 hours', now() - interval '5 days', 240, true),
-    (v_spk1, v_proc_bending, v_kry2, now() - interval '4 days' + interval '3 hours', now() - interval '4 days', 180, true),
-    (v_spk1, v_proc_fab, v_kry3, now() - interval '3 days' + interval '5 hours', now() - interval '3 days', 300, true)
+    (v_spk1, v_proc_laser, v_kry1, now() - interval '5 days' - interval '4 hours', now() - interval '5 days', 240, true),
+    (v_spk1, v_proc_bending, v_kry2, now() - interval '4 days' - interval '3 hours', now() - interval '4 days', 180, true),
+    (v_spk1, v_proc_fab, v_kry3, now() - interval '3 days' - interval '5 hours', now() - interval '3 days', 300, true)
   ON CONFLICT DO NOTHING;
   INSERT INTO qc_log (spk_id, hasil, catatan, user_id, waktu)
     SELECT v_spk1, 'ok', 'Dimensi sesuai spesifikasi — demo QC', v_qc, now() - interval '2 days'
@@ -191,7 +191,7 @@ BEGIN
     WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk6);
   INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan, created_at) VALUES
     (v_spk6, v_proc_asm, 'waiting', NULL, NULL, NULL, now() - interval '7 days'),
-    (v_spk6, v_proc_asm, 'running', v_owner, v_kry4, 'Assembling — demo', now() - interval '6 days' + interval '3 hours'),
+    (v_spk6, v_proc_asm, 'running', v_owner, v_kry4, 'Assembling — demo', now() - interval '6 days' - interval '3 hours'),
     (v_spk6, v_proc_asm, 'finished', v_owner, v_kry4, 'Selesai assembling — demo', now() - interval '6 days')
   ON CONFLICT DO NOTHING;
   INSERT INTO qc_log (spk_id, hasil, catatan, user_id, waktu)

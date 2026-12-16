@@ -20,10 +20,12 @@ exports.getWorkshop = async (req, res) => {
                s.nomor_spk, c.nama AS nama_customer, mp.nama_proses, mp.tipe AS tipe_proses,
                l.status AS activity_status, l.created_at AS status_waktu,
                p.level AS prioritas_level, p.label AS prioritas_label,
-               COALESCE((SELECT string_agg(k.nama, ', ') FROM spk_routing_karyawan srk
+               COALESCE(NULLIF((SELECT string_agg(k.nama, ', ') FROM spk_routing_karyawan srk
                          JOIN master_karyawan k ON k.id = srk.karyawan_id
                          JOIN spk_routing sr ON sr.id = srk.routing_id
-                         WHERE sr.spk_id = l.spk_id AND sr.proses_id = l.proses_id), '-') AS nama_karyawan,
+                         WHERE sr.spk_id = l.spk_id AND sr.proses_id = l.proses_id), ''),
+                        (SELECT k2.nama FROM spk_routing sr2 JOIN master_karyawan k2 ON k2.id = sr2.karyawan_id
+                         WHERE sr2.spk_id = l.spk_id AND sr2.proses_id = l.proses_id LIMIT 1), '-') AS nama_karyawan,
                (SELECT v.nama FROM subcont_log sl JOIN vendors_subcont v ON v.id = sl.vendor_id
                 WHERE sl.spk_id = l.spk_id AND sl.proses_id = l.proses_id AND sl.status = 'in_progress' LIMIT 1) AS nama_vendor
         FROM latest l
