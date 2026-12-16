@@ -77,7 +77,7 @@ exports.getSummary = async (req, res) => {
                  ELSE 'Menunggu Produksi' END) AS posisi_proses,
              COALESCE(d.nomor_surat_jalan, '-') AS nomor_surat_jalan,
              COALESCE(d.driver, '-') AS driver,
-             COALESCE(d.tanggal_kirim, '-') AS tanggal_kirim
+             d.tanggal_kirim AS tanggal_kirim
       FROM spk s
       JOIN customers c ON c.id = s.customer_id
       LEFT JOIN prioritas p ON p.id = s.prioritas_id
