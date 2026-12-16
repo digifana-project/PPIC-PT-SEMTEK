@@ -1,13 +1,12 @@
 // Seed master minimal Fase 1. Jalankan SETELAH migrasi 0001 di Supabase.
-// Password admin dibaca dari ADMIN_PASSWORD; wajib di-set, tidak ada default.
-// Pakai:  node seed-supabase.js   (butuh DATABASE_URL + JWT tidak perlu)
+// Juga membuat 6 user demo untuk tombol quick-login (dihapus saat finishing).
+// Pakai:  node seed-supabase.js   (butuh DATABASE_URL di ../.env)
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const bcrypt = require('bcryptjs');
 const db = require('./src/config/db');
 
 async function main() {
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  if (!adminPassword) throw new Error('ADMIN_PASSWORD wajib di-set di .env');
+  // ADMIN_PASSWORD tidak lagi wajib: semua user (termasuk owner) memakai password demo template.
 
   await db.withTransaction(async (client) => {
     const prosesNames = [
@@ -55,16 +54,28 @@ async function main() {
       await client.query('INSERT INTO prioritas (label, level) VALUES ($1, $2) ON CONFLICT (level) DO NOTHING', [label, level]);
     }
 
-    const hash = await bcrypt.hash(adminPassword, 10);
-    await client.query(
-      `INSERT INTO users (nama, username, password_hash, role)
-       VALUES ('Owner', 'owner', $1, 'owner')
-       ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash`,
-      [hash]
-    );
+    // User demo 6 role untuk tombol quick-login template (dihapus saat finishing).
+    // Password sesuai DEMO_USERS di frontend/src/pages/Login.jsx.
+    const demoUsers = [
+      ['owner', 'owner123', 'owner'],
+      ['admin_prod', 'prod123', 'admin_produksi'],
+      ['engineering', 'eng123', 'engineering'],
+      ['supervisor', 'spv123', 'supervisor'],
+      ['qc', 'qc123', 'qc'],
+      ['operator', 'op123', 'operator'],
+    ];
+    for (const [username, password, role] of demoUsers) {
+      const demoHash = await bcrypt.hash(password, 10);
+      await client.query(
+        `INSERT INTO users (nama, username, password_hash, role)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (username) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = EXCLUDED.role`,
+        [username, username, demoHash, role]
+      );
+    }
   });
 
-  console.log('Seed master selesai: 10 proses, 3 departemen, 3 prioritas, user owner.');
+  console.log('Seed master selesai: 10 proses, 3 departemen, 3 prioritas, 6 user demo.');
   await db.pool.end();
 }
 
