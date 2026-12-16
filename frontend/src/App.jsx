@@ -32,6 +32,14 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+const TV_ROLES = ['owner', 'admin_produksi', 'supervisor'];
+const TvRoute = ({ children }) => {
+  const { isAuthenticated, user } = useAuthStore();
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!TV_ROLES.includes(user?.role)) return <Navigate to="/" replace />;
+  return children;
+};
+
 export default function App() {
   const { theme } = useThemeStore();
 
@@ -46,12 +54,12 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public Routes (No Login Required for TV Screen & Login Page) */}
+        {/* Public Routes */}
         <Route path="/login" element={<Login />} />
-        <Route path="/tv" element={<TvWorkshop />} />
-        <Route path="/tv-workshop" element={<TvWorkshop />} />
-        <Route path="/tv2" element={<TvWorkshop2 />} />
-        <Route path="/live-tv-2" element={<TvWorkshop2 />} />
+        <Route path="/tv" element={<TvRoute><TvWorkshop /></TvRoute>} />
+        <Route path="/tv-workshop" element={<TvRoute><TvWorkshop /></TvRoute>} />
+        <Route path="/tv2" element={<TvRoute><TvWorkshop2 /></TvRoute>} />
+        <Route path="/live-tv-2" element={<TvRoute><TvWorkshop2 /></TvRoute>} />
 
         {/* Protected Dashboard Routes */}
         <Route

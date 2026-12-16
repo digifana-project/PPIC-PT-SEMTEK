@@ -96,28 +96,40 @@ exports.getTracking = async (req, res) => {
       WHERE s.deleted_at IS NULL
       ORDER BY p.level ASC, s.tanggal_input DESC
     `);
-    const result = [];
-    for (const s of spks) {
-      const routingRes = await db.query(`
-        SELECT sr.urutan_ke, sr.proses_id, mp.nama_proses, mp.tipe,
-               (SELECT status FROM activity_log a WHERE a.spk_id = $1 AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS status,
-               (SELECT catatan FROM activity_log a WHERE a.spk_id = $1 AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS catatan,
-               (SELECT created_at FROM activity_log a WHERE a.spk_id = $1 AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS waktu
+    const [routingRes, matRes, qcRes, sjRes] = await Promise.all([
+      db.query(`
+        SELECT sr.spk_id, sr.urutan_ke, sr.proses_id, mp.nama_proses, mp.tipe,
+               (SELECT status FROM activity_log a WHERE a.spk_id = sr.spk_id AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS status,
+               (SELECT catatan FROM activity_log a WHERE a.spk_id = sr.spk_id AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS catatan,
+               (SELECT created_at FROM activity_log a WHERE a.spk_id = sr.spk_id AND a.proses_id = sr.proses_id ORDER BY created_at DESC LIMIT 1) AS waktu
         FROM spk_routing sr JOIN master_proses mp ON mp.id = sr.proses_id
-        WHERE sr.spk_id = $1 ORDER BY sr.urutan_ke ASC
-      `, [s.id]);
-      const mat = await db.query('SELECT status_material FROM material_log WHERE spk_id = $1 ORDER BY created_at DESC LIMIT 1', [s.id]);
-      const qc = await db.query('SELECT hasil FROM qc_log WHERE spk_id = $1 ORDER BY waktu DESC LIMIT 1', [s.id]);
-      const sj = await db.query('SELECT nomor_surat_jalan, driver FROM delivery_log WHERE spk_id = $1 ORDER BY tanggal_kirim DESC LIMIT 1', [s.id]);
-      result.push({
-        ...s,
-        material_status: mat.rows.length ? mat.rows[0].status_material : 'waiting',
-        routing: routingRes.rows.map((r) => ({ ...r, status: r.status || 'not_started' })),
-        qc_result: qc.rows.length ? qc.rows[0].hasil : (s.status_umum === 'qc_inspection' ? 'waiting' : 'pending'),
-        surat_jalan: sj.rows.length ? sj.rows[0].nomor_surat_jalan : null,
-        driver: sj.rows.length ? sj.rows[0].driver : null,
-      });
+        ORDER BY sr.urutan_ke ASC
+      `),
+      db.query('SELECT spk_id, status_material FROM material_log ORDER BY created_at DESC'),
+      db.query('SELECT spk_id, hasil FROM qc_log ORDER BY waktu DESC'),
+      db.query('SELECT spk_id, nomor_surat_jalan, driver FROM delivery_log ORDER BY tanggal_kirim DESC'),
+    ]);
+    const routingBySpk = new Map();
+    for (const r of routingRes.rows) {
+      if (!routingBySpk.has(r.spk_id)) routingBySpk.set(r.spk_id, []);
+      routingBySpk.get(r.spk_id).push({ urutan_ke: r.urutan_ke, proses_id: r.proses_id, nama_proses: r.nama_proses, tipe: r.tipe, status: r.status || 'not_started', catatan: r.catatan, waktu: r.waktu });
     }
+    const firstBySpk = (rows, fields) => {
+      const m = new Map();
+      for (const row of rows) if (!m.has(row.spk_id)) m.set(row.spk_id, fields(row));
+      return m;
+    };
+    const matBySpk = firstBySpk(matRes.rows, (r) => r.status_material);
+    const qcBySpk = firstBySpk(qcRes.rows, (r) => r.hasil);
+    const sjBySpk = firstBySpk(sjRes.rows, (r) => r);
+    const result = spks.map((s) => ({
+      ...s,
+      material_status: matBySpk.get(s.id) || 'waiting',
+      routing: routingBySpk.get(s.id) || [],
+      qc_result: qcBySpk.get(s.id) || (s.status_umum === 'qc_inspection' ? 'waiting' : 'pending'),
+      surat_jalan: sjBySpk.get(s.id)?.nomor_surat_jalan || null,
+      driver: sjBySpk.get(s.id)?.driver || null,
+    }));
     res.json(result);
   } catch (error) {
     console.error(error);

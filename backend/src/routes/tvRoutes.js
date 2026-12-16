@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const c = require('../controllers/tvController');
 
-// Publik read-only untuk layar TV workshop (sesuai rute /tv di frontend).
-router.get('/workshop', c.getWorkshop);
+const { authenticateToken, requireRole } = require('../middlewares/auth');
+
+// TV wajib login; role sesuai menu: owner, admin_produksi, supervisor.
+router.get('/workshop', authenticateToken, requireRole(['owner', 'admin_produksi', 'supervisor']), c.getWorkshop);
 module.exports = router;
