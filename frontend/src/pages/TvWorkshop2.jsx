@@ -112,8 +112,8 @@ export const TvWorkshop2 = () => {
     };
   }, [isAutoScroll]);
 
-  // Group tasks by station - only showing running processes (proses berjalan saja)
-  const runningTasks = activeTasks.filter(task => task.activity_status === 'running');
+  // Sinkron dengan TV Live: tampilkan semua antrean aktif (waiting/running/pending).
+  const runningTasks = activeTasks;
 
   const groupedTasks = STATIONS.reduce((acc, station) => {
     acc[station] = [];
