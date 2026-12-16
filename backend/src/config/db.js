@@ -1,3 +1,7 @@
+// Fase 5: DB_DRIVER=sqlite untuk mode LAN offline; selainnya Postgres/Supabase.
+if (process.env.DB_DRIVER === 'sqlite') {
+  module.exports = require('./dbSqlite');
+} else {
 const { Pool } = require('pg');
 require('dotenv').config();
 
@@ -51,3 +55,5 @@ module.exports = {
   connect: () => pool.connect(),
   withTransaction,
 };
+}
+
