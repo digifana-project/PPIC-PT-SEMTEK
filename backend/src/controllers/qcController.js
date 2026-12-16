@@ -1,5 +1,6 @@
 const db = require('../config/db');
 const { logActivity } = require('../utils/workflow');
+const { newId } = require('../utils/ids');
 
 // GET /api/qc/waiting — SPK berstatus qc_inspection + routing lengkap
 exports.getWaiting = async (req, res) => {
@@ -57,9 +58,9 @@ exports.inspect = async (req, res) => {
       if (spkRows[0].status_umum !== 'qc_inspection') throw new Error('SPK tidak dalam inspeksi QC.');
 
       const { rows } = await client.query(
-        `INSERT INTO qc_log (spk_id, hasil, catatan, proses_tujuan_rework_id, user_id)
-         VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-        [spk_id, hasil, catatan || null, hasil === 'ng' ? proses_tujuan_rework_id : null, req.user.id]
+        `INSERT INTO qc_log (id, spk_id, hasil, catatan, proses_tujuan_rework_id, user_id)
+         VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+        [newId(), spk_id, hasil, catatan || null, hasil === 'ng' ? proses_tujuan_rework_id : null, req.user.id]
       );
 
       if (hasil === 'ok') {

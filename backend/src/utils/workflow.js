@@ -1,14 +1,16 @@
 // Helper alur SPK dipakai workQueue, subcont, qc, delivery.
 // activity_log insert-only: transisi = INSERT baris baru, tidak UPDATE.
+const { newId } = require('./ids');
 
 /** INSERT baris activity_log baru. */
 async function logActivity(client, { spkId, prosesId, status, userId = null, karyawanId = null, catatan = null }) {
+  const id = newId();
   const { rows } = await client.query(
-    `INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
-    [spkId, prosesId, status, userId, karyawanId, catatan]
+    `INSERT INTO activity_log (id, spk_id, proses_id, status, user_id, karyawan_id, catatan)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+    [id, spkId, prosesId, status, userId, karyawanId, catatan]
   );
-  return rows[0];
+  return rows[0] || { id, spk_id: spkId, proses_id: prosesId, status };
 }
 
 /** Status activity_log terakhir untuk satu (spk, proses), atau null. */

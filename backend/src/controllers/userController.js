@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 // GET /api/users
 const getAllUsers = async (req, res) => {
@@ -118,10 +119,11 @@ const createUser = async (req, res) => {
     const passwordHash = await bcrypt.hash(password, salt);
 
     const result = await db.query(
-      `INSERT INTO users (nama, username, password_hash, role, departemen_id, status)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO users (id, nama, username, password_hash, role, departemen_id, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, nama, username, role, departemen_id, status, created_at`,
       [
+        newId(),
         nama.trim(),
         username.trim().toLowerCase(),
         passwordHash,

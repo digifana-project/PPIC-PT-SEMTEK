@@ -23,13 +23,10 @@ async function main() {
     ];
     const prosesIds = {};
     for (const [nama, urutan, tipe] of prosesNames) {
-      const { rows } = await client.query(
-        'INSERT INTO master_proses (nama_proses, urutan_default, tipe) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING RETURNING id',
-        [nama, urutan, tipe]
-      );
-      prosesIds[nama] = rows.length
-        ? rows[0].id
-        : (await client.query('SELECT id FROM master_proses WHERE nama_proses = $1', [nama])).rows[0].id;
+      const existing = await client.query('SELECT id FROM master_proses WHERE nama_proses = $1 LIMIT 1', [nama]);
+      prosesIds[nama] = existing.rows.length
+        ? existing.rows[0].id
+        : (await client.query('INSERT INTO master_proses (nama_proses, urutan_default, tipe) VALUES ($1, $2, $3) RETURNING id', [nama, urutan, tipe])).rows[0].id;
     }
 
     const deptProses = [

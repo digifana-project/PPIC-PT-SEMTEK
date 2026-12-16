@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 // GET /api/proses
 const getAllProses = async (req, res) => {
@@ -70,10 +71,11 @@ const createProses = async (req, res) => {
 
   try {
     const result = await db.query(
-      `INSERT INTO master_proses (nama_proses, urutan_default, tipe, status)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO master_proses (id, nama_proses, urutan_default, tipe, status)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
       [
+        newId(),
         nama_proses.trim(),
         urutan_default || null,
         tipe || 'internal',

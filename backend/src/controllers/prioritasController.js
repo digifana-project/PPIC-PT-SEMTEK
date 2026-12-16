@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 // GET /api/prioritas
 const getAllPrioritas = async (req, res) => {
@@ -29,8 +30,8 @@ const createPrioritas = async (req, res) => {
 
   try {
     const result = await db.query(
-      'INSERT INTO prioritas (label, level) VALUES ($1, $2) RETURNING *',
-      [label.trim(), level]
+      'INSERT INTO prioritas (id, label, level) VALUES ($1, $2, $3) RETURNING *',
+      [newId(), label.trim(), level]
     );
 
     return res.status(201).json({

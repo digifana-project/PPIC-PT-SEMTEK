@@ -1,15 +1,17 @@
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 exports.getKaryawan = async (req, res) => {
   try {
     const { rows } = await db.query(`
-      SELECT k.*,
-             COALESCE(array_agg(kp.proses_id) FILTER (WHERE kp.proses_id IS NOT NULL), '{}') AS proses_ids
+      SELECT k.id, k.nomor_induk, k.nama, k.status, k.created_at, k.updated_at
       FROM master_karyawan k
-      LEFT JOIN karyawan_proses kp ON k.id = kp.karyawan_id
-      GROUP BY k.id
       ORDER BY k.nama ASC
     `);
+    for (const k of rows) {
+      const p = await db.query('SELECT proses_id FROM karyawan_proses WHERE karyawan_id = $1 ORDER BY proses_id ASC', [k.id]);
+      k.proses_ids = p.rows.map((r) => r.proses_id);
+    }
     res.json({ success: true, data: rows });
   } catch (err) {
     console.error(err);
@@ -29,17 +31,17 @@ exports.createKaryawan = async (req, res) => {
   if (pesan) return res.status(400).json({ success: false, message: pesan });
   const { nomor_induk, nama, status, proses_ids = [] } = req.body;
   try {
-    const newId = await db.withTransaction(async (client) => {
+    const createdId = await db.withTransaction(async (client) => {
       const { rows } = await client.query(
-        'INSERT INTO master_karyawan (nomor_induk, nama, status) VALUES ($1, $2, $3) RETURNING id',
-        [nomor_induk, nama, status || 'active']
+        'INSERT INTO master_karyawan (id, nomor_induk, nama, status) VALUES ($1, $2, $3, $4) RETURNING id',
+        [newId(), nomor_induk, nama, status || 'active']
       );
       for (const prosesId of proses_ids) {
-        await client.query('INSERT INTO karyawan_proses (karyawan_id, proses_id) VALUES ($1, $2)', [rows[0].id, prosesId]);
+        await client.query('INSERT INTO karyawan_proses (id, karyawan_id, proses_id) VALUES ($1, $2, $3)', [newId(), rows[0].id, prosesId]);
       }
       return rows[0].id;
     });
-    res.status(201).json({ success: true, message: 'Karyawan created', data: { id: newId } });
+    res.status(201).json({ success: true, message: 'Karyawan created', data: { id: createdId } });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: 'Server Error' });
@@ -60,7 +62,7 @@ exports.updateKaryawan = async (req, res) => {
       if (proses_ids !== undefined) {
         await client.query('DELETE FROM karyawan_proses WHERE karyawan_id = $1', [id]);
         for (const prosesId of proses_ids) {
-          await client.query('INSERT INTO karyawan_proses (karyawan_id, proses_id) VALUES ($1, $2)', [id, prosesId]);
+          await client.query('INSERT INTO karyawan_proses (id, karyawan_id, proses_id) VALUES ($1, $2, $3)', [newId(), id, prosesId]);
         }
       }
     });

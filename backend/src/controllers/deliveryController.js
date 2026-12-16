@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 // GET /api/delivery/ready — SPK delivery belum dibuatkan surat jalan aktif
 exports.getReady = async (req, res) => {
@@ -55,9 +56,9 @@ exports.create = async (req, res) => {
   try {
     const data = await db.withTransaction(async (client) => {
       const { rows } = await client.query(
-        `INSERT INTO delivery_log (spk_id, nomor_surat_jalan, metode_pengiriman, driver, nama_pengambil, kendaraan, catatan, status_delivery, user_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 'in_transit', $8) RETURNING *`,
-        [spk_id, nomor_surat_jalan, metode_pengiriman || null, driver || null, nama_pengambil || null, kendaraan || null, catatan || null, req.user.id]
+        `INSERT INTO delivery_log (id, spk_id, nomor_surat_jalan, metode_pengiriman, driver, nama_pengambil, kendaraan, catatan, status_delivery, user_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'in_transit', $9) RETURNING *`,
+        [newId(), spk_id, nomor_surat_jalan, metode_pengiriman || null, driver || null, nama_pengambil || null, kendaraan || null, catatan || null, req.user.id]
       );
       await client.query("UPDATE spk SET status_umum = 'in_transit', updated_at = NOW() WHERE id = $1", [spk_id]);
       return rows[0];

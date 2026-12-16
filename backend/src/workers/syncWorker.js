@@ -4,15 +4,25 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../../../.env') });
 const db = require('../config/db');
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const INTERVAL_MS = parseInt(process.env.SYNC_INTERVAL_MS || '15000', 10);
+
+// Urutan push: induk sebelum anak agar tidak melanggar foreign key di Supabase.
+const PUSH_ORDER = [
+  'master_proses', 'departemen', 'prioritas', 'users', 'master_karyawan',
+  'customers', 'vendors_subcont', 'mesin', 'departemen_proses', 'karyawan_proses',
+  'spk', 'spk_routing', 'spk_routing_karyawan', 'material_log', 'activity_log',
+  'employee_sessions', 'subcont_log', 'qc_log', 'delivery_log',
+];
 
 async function pushBatch() {
   if (!SUPABASE_URL || !SERVICE_KEY) return;
-  const pending = db.query(
-    'SELECT * FROM outbox WHERE synced_at IS NULL ORDER BY created_at ASC LIMIT 100'
+  const pendingAll = db.query(
+    'SELECT * FROM outbox WHERE synced_at IS NULL ORDER BY created_at ASC, id ASC LIMIT 500'
   ).rows;
+  const rank = (tbl) => { const i = PUSH_ORDER.indexOf(tbl); return i === -1 ? 99 : i; };
+  const pending = pendingAll.sort((a, b) => rank(a.tbl) - rank(b.tbl) || a.id - b.id).slice(0, 100);
   for (const row of pending) {
     try {
       const payload = JSON.parse(row.payload);

@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 exports.createSpk = async (req, res) => {
   const { nomor_spk, customer_id, prioritas_id, catatan_engineering, routing } = req.body;
@@ -8,9 +9,9 @@ exports.createSpk = async (req, res) => {
   try {
     const spkId = await db.withTransaction(async (client) => {
       const spkRes = await client.query(
-        `INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, created_by, status_umum)
-         VALUES ($1, $2, $3, $4, $5, 'waiting_material') RETURNING id`,
-        [nomor_spk, customer_id, prioritas_id || null, catatan_engineering || null, req.user.id]
+        `INSERT INTO spk (id, nomor_spk, customer_id, prioritas_id, catatan_engineering, created_by, status_umum)
+         VALUES ($1, $2, $3, $4, $5, $6, 'waiting_material') RETURNING id`,
+        [newId(), nomor_spk, customer_id, prioritas_id || null, catatan_engineering || null, req.user.id]
       );
       const id = spkRes.rows[0].id;
       for (let i = 0; i < routing.length; i++) {
@@ -20,14 +21,14 @@ exports.createSpk = async (req, res) => {
           ? item.karyawan_ids
           : (item && item.karyawan_id ? [item.karyawan_id] : []);
         const rRes = await client.query(
-          'INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES ($1, $2, $3, $4) RETURNING id',
-          [id, prosesId, i + 1, kIds[0] || null]
+          'INSERT INTO spk_routing (id, spk_id, proses_id, urutan_ke, karyawan_id) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+          [newId(), id, prosesId, i + 1, kIds[0] || null]
         );
         for (const karyawanId of kIds) {
-          await client.query('INSERT INTO spk_routing_karyawan (routing_id, karyawan_id) VALUES ($1, $2)', [rRes.rows[0].id, karyawanId]);
+          await client.query('INSERT INTO spk_routing_karyawan (id, routing_id, karyawan_id) VALUES ($1, $2, $3)', [newId(), rRes.rows[0].id, karyawanId]);
         }
       }
-      await client.query("INSERT INTO material_log (spk_id, status_material) VALUES ($1, 'waiting')", [id]);
+      await client.query("INSERT INTO material_log (id, spk_id, status_material) VALUES ($1, $2, 'waiting')", [newId(), id]);
       return id;
     });
     res.status(201).json({ success: true, message: 'SPK berhasil diregistrasi', data: { spk_id: spkId } });
@@ -68,11 +69,14 @@ exports.getSpkDetail = async (req, res) => {
     `, [req.params.id]);
     if (!spkRes.rows.length) return res.status(404).json({ success: false, message: 'SPK tidak ditemukan' });
     const routingRes = await db.query(`
-      SELECT sr.*, mp.nama_proses, mp.tipe,
-             COALESCE((SELECT array_agg(srk.karyawan_id) FROM spk_routing_karyawan srk WHERE srk.routing_id = sr.id), '{}') AS karyawan_ids
+      SELECT sr.*, mp.nama_proses, mp.tipe
       FROM spk_routing sr JOIN master_proses mp ON mp.id = sr.proses_id
       WHERE sr.spk_id = $1 ORDER BY sr.urutan_ke ASC
     `, [req.params.id]);
+    for (const r of routingRes.rows) {
+      const rk = await db.query('SELECT karyawan_id FROM spk_routing_karyawan WHERE routing_id = $1', [r.id]);
+      r.karyawan_ids = rk.rows.map((x) => x.karyawan_id);
+    }
     res.json({ ...spkRes.rows[0], routing: routingRes.rows });
   } catch (error) {
     console.error(error);
@@ -128,12 +132,8 @@ exports.getCompletedSpk = async (req, res) => {
       SELECT s.id, s.nomor_spk, s.customer_id,
              c.nama AS nama_customer, p.label AS prioritas_label, p.level AS prioritas_level,
              s.tanggal_input, s.updated_at AS tanggal_selesai,
-             EXTRACT(DAY FROM (s.updated_at - s.tanggal_input))::int AS lead_time_days,
              dl.nomor_surat_jalan, dl.driver, dl.kendaraan, dl.catatan,
-             dl.metode_pengiriman, dl.tanggal_kirim,
-             (SELECT array_agg(mp.nama_proses ORDER BY sr.urutan_ke) FROM spk_routing sr
-                JOIN master_proses mp ON mp.id = sr.proses_id WHERE sr.spk_id = s.id) AS proses_names,
-             (SELECT COUNT(*)::int FROM spk_routing WHERE spk_id = s.id) AS total_proses
+             dl.metode_pengiriman, dl.tanggal_kirim
       FROM spk s
       JOIN customers c ON s.customer_id = c.id
       LEFT JOIN prioritas p ON s.prioritas_id = p.id
@@ -141,6 +141,18 @@ exports.getCompletedSpk = async (req, res) => {
       WHERE s.status_umum = 'closed' AND s.deleted_at IS NULL
       ORDER BY s.updated_at DESC
     `);
+    for (const r of rows) {
+      const ms = new Date(r.tanggal_selesai) - new Date(r.tanggal_input);
+      r.lead_time_days = Number.isNaN(ms) ? 0 : Math.max(0, Math.round(ms / 86400000));
+      const routes = await db.query(
+        `SELECT mp.nama_proses FROM spk_routing sr
+         JOIN master_proses mp ON mp.id = sr.proses_id
+         WHERE sr.spk_id = $1 ORDER BY sr.urutan_ke ASC`,
+        [r.id]
+      );
+      r.proses_names = routes.rows.map((x) => x.nama_proses);
+      r.total_proses = routes.rows.length;
+    }
     res.json(rows);
   } catch (error) {
     console.error(error);

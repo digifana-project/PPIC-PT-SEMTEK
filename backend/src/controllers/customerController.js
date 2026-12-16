@@ -1,4 +1,5 @@
 const db = require('../config/db');
+const { newId } = require('../utils/ids');
 
 // GET /api/customers
 const getAllCustomers = async (req, res) => {
@@ -63,10 +64,11 @@ const createCustomer = async (req, res) => {
     }
 
     const result = await db.query(
-      `INSERT INTO customers (kode, nama, alamat, pic, telepon)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO customers (id, kode, nama, alamat, pic, telepon)
+       VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING *`,
       [
+        newId(),
         kode.trim().toUpperCase(),
         nama.trim(),
         alamat || null,
