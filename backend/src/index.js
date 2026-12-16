@@ -23,11 +23,24 @@ const tvRoutes = require('./routes/tvRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Middlewares
-const corsOrigin = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim())
-  : ['http://localhost:5173', 'http://localhost:5174', 'http://localhost:3000'];
-app.use(cors({ origin: corsOrigin }));
+// CORS: env dibersihkan dulu (kutip/spasi/slash akhir sering nyangkut saat paste di dashboard).
+const cleanOrigin = (s) => s.trim().replace(/^["']|["']$/g, '').replace(/\/+$/, '');
+const corsOrigin = [
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',').map(cleanOrigin).filter(Boolean) : []),
+  'https://ppic-pt-sinergi.vercel.app',
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:3000',
+];
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin) return callback(null, true); // curl/aplikasi non-browser
+      const allowed = corsOrigin.includes(cleanOrigin(origin)) || /\.vercel\.app$/.test(new URL(origin).hostname);
+      return allowed ? callback(null, true) : callback(new Error(`Origin ditolak: ${origin}`));
+    },
+  })
+);
 app.use(express.json());
 
 // Base Route & Health Check
