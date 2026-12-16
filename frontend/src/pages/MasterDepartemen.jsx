@@ -173,11 +173,11 @@ export const MasterDepartemen = () => {
             <Card key={dept.id} hoverEffect className="flex flex-col justify-between space-y-4">
               <div>
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-10 w-10 rounded-xl bg-brand-500/10 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold font-heading">
-                      #{dept.id}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="h-10 w-10 shrink-0 rounded-xl bg-brand-500/10 dark:bg-brand-500/20 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold font-heading text-sm">
+                      {dept.nama.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
                     </div>
-                    <h3 className="font-heading font-bold text-lg text-slate-900 dark:text-white">
+                    <h3 className="font-heading font-bold text-base sm:text-lg text-slate-900 dark:text-white break-words min-w-0">
                       {dept.nama}
                     </h3>
                   </div>

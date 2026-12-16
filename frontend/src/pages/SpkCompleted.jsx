@@ -245,7 +245,7 @@ export const SpkCompleted = () => {
       {/* Table of Completed SPK */}
       <Card className="overflow-hidden p-0">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+          <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
             <thead className="bg-slate-50 dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800 text-xs uppercase font-heading tracking-wider text-slate-500">
               <tr>
                 <th className="px-5 py-4">Nomor SPK & Prioritas</th>

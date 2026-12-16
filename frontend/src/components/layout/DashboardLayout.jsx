@@ -25,7 +25,7 @@ export const DashboardLayout = () => {
   }, []);
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-300 select-none-form">
+    <div className="h-screen w-full overflow-hidden bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-300 select-none-form">
       {/* Pinned Top Navbar */}
       <Navbar 
         sidebarOpen={sidebarOpen} 

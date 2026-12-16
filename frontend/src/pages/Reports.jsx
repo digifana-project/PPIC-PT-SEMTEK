@@ -312,7 +312,7 @@ export const Reports = () => {
 
           <Card className="overflow-hidden p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
                 <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-3.5 px-4">Nama Karyawan</th>
@@ -373,7 +373,7 @@ export const Reports = () => {
 
           <Card className="overflow-hidden p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
                 <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-3.5 px-4">Kode & Nama Vendor</th>
@@ -449,7 +449,7 @@ export const Reports = () => {
           {/* Global Table */}
           <Card className="overflow-hidden p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+              <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
                 <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-3.5 px-4">Nomor SPK</th>
