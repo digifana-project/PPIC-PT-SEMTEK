@@ -99,6 +99,9 @@ exports.getSummary = async (req, res) => {
       departemenMap.get(r.karyawan_id).push(r.nama_proses);
     }
     for (const [kid, names] of departemenMap) departemenMap.set(kid, names.join(', '));
+    for (const r of globalRes.rows) {
+      if (!r.tanggal_kirim) r.tanggal_kirim = '-';
+    }
 
     res.json({
       kpi: {
