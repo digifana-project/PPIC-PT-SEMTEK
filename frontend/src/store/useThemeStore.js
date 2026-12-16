@@ -2,8 +2,10 @@ import { create } from 'zustand';
 
 const getInitialTheme = () => {
   const saved = localStorage.getItem('protrack_theme');
-  if (saved) return saved;
-  return 'dark'; // Default to dark mode for industrial feel
+  const theme = saved || 'dark'; // Default to dark mode for industrial feel
+  if (theme === 'dark') document.documentElement.classList.add('dark');
+  else document.documentElement.classList.remove('dark');
+  return theme;
 };
 
 export const useThemeStore = create((set) => ({
