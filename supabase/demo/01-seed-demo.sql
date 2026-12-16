@@ -15,6 +15,7 @@ DECLARE
   v_kry1 uuid; v_kry2 uuid; v_kry3 uuid; v_kry4 uuid;
   v_vend_pc uuid; v_vend_zinc uuid;
   v_spk1 uuid; v_spk2 uuid; v_spk3 uuid; v_spk4 uuid; v_spk5 uuid; v_spk6 uuid;
+  v_spk7 uuid; v_spk8 uuid; v_spk9 uuid; v_spk10 uuid; v_spk11 uuid; v_spk12 uuid;
 BEGIN
   SELECT id INTO v_owner FROM users WHERE username = 'owner';
   SELECT id INTO v_admin FROM users WHERE username = 'admin_prod';
@@ -200,5 +201,92 @@ BEGIN
     SELECT v_spk6, 'DEMO-SJ-006', 'Driver Demo', 'Pickup Demo', 'diantar', 'in_transit', 'Sedang di jalan — demo', now(), v_admin
     WHERE NOT EXISTS (SELECT 1 FROM delivery_log WHERE spk_id = v_spk6);
 
-  RAISE NOTICE 'Data demo selesai: DEMO-SPK-001..006';
+  -- SPK 7: waiting di laser, deadline minggu depan --------------------------
+  INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, status_umum, created_by, tanggal_input, tanggal_deadline, updated_at)
+  VALUES ('DEMO-SPK-007', v_cust1, v_prio_high, 'Plat potong CNC batch 2 — demo antre laser', 'in_production', v_eng, now() - interval '1 day', current_date + 7, now() - interval '1 day')
+  ON CONFLICT (nomor_spk) DO NOTHING RETURNING id INTO v_spk7;
+  IF v_spk7 IS NULL THEN SELECT id INTO v_spk7 FROM spk WHERE nomor_spk = 'DEMO-SPK-007'; END IF;
+  INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES (v_spk7, v_proc_laser, 1, v_kry1) ON CONFLICT (spk_id, urutan_ke) DO NOTHING;
+  INSERT INTO material_log (spk_id, tanggal_datang, status_material, user_id, created_at)
+    SELECT v_spk7, now() - interval '1 day', 'ready', v_admin, now() - interval '1 day' WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk7);
+  INSERT INTO activity_log (spk_id, proses_id, status, catatan, created_at) VALUES (v_spk7, v_proc_laser, 'waiting', 'Antre laser — demo', now() - interval '1 day') ON CONFLICT DO NOTHING;
+
+  -- SPK 8: running bending, deadline sudah lewat (badge merah) ---------------
+  INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, status_umum, created_by, tanggal_input, tanggal_deadline, updated_at)
+  VALUES ('DEMO-SPK-008', v_cust2, v_prio_urgent, 'Bracket bending urgent — demo lewat deadline', 'in_production', v_eng, now() - interval '3 days', current_date - 1, now() - interval '2 hours')
+  ON CONFLICT (nomor_spk) DO NOTHING RETURNING id INTO v_spk8;
+  IF v_spk8 IS NULL THEN SELECT id INTO v_spk8 FROM spk WHERE nomor_spk = 'DEMO-SPK-008'; END IF;
+  INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES (v_spk8, v_proc_bending, 1, v_kry2) ON CONFLICT (spk_id, urutan_ke) DO NOTHING;
+  INSERT INTO material_log (spk_id, tanggal_datang, status_material, user_id, created_at)
+    SELECT v_spk8, now() - interval '3 days', 'ready', v_admin, now() - interval '3 days' WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk8);
+  INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan, created_at) VALUES
+    (v_spk8, v_proc_bending, 'waiting', NULL, NULL, NULL, now() - interval '3 days'),
+    (v_spk8, v_proc_bending, 'running', v_owner, v_kry2, 'Bending bracket — demo', now() - interval '2 hours')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO employee_sessions (spk_id, proses_id, karyawan_id, started_at, is_finished)
+    SELECT v_spk8, v_proc_bending, v_kry2, now() - interval '2 hours', false WHERE NOT EXISTS (SELECT 1 FROM employee_sessions WHERE spk_id = v_spk8);
+
+  -- SPK 9: pending fabrikasi ----------------------------------------------------
+  INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, status_umum, created_by, tanggal_input, tanggal_deadline, updated_at)
+  VALUES ('DEMO-SPK-009', v_cust3, v_prio_normal, 'Rangka utama — demo pending gas argon', 'in_production', v_eng, now() - interval '4 days', current_date + 3, now() - interval '3 hours')
+  ON CONFLICT (nomor_spk) DO NOTHING RETURNING id INTO v_spk9;
+  IF v_spk9 IS NULL THEN SELECT id INTO v_spk9 FROM spk WHERE nomor_spk = 'DEMO-SPK-009'; END IF;
+  INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES (v_spk9, v_proc_fab, 1, v_kry3) ON CONFLICT (spk_id, urutan_ke) DO NOTHING;
+  INSERT INTO material_log (spk_id, tanggal_datang, status_material, user_id, created_at)
+    SELECT v_spk9, now() - interval '4 days', 'ready', v_admin, now() - interval '4 days' WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk9);
+  INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan, created_at) VALUES
+    (v_spk9, v_proc_fab, 'waiting', NULL, NULL, NULL, now() - interval '4 days'),
+    (v_spk9, v_proc_fab, 'running', v_owner, v_kry3, 'Pengelasan rangka — demo', now() - interval '1 day'),
+    (v_spk9, v_proc_fab, 'pending', v_owner, v_kry3, 'Gas argon habis, tunggu refill — demo', now() - interval '3 hours')
+  ON CONFLICT DO NOTHING;
+
+  -- SPK 10: QC NG, kembali ke finishing (rework) --------------------------------
+  INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, status_umum, created_by, tanggal_input, tanggal_deadline, updated_at)
+  VALUES ('DEMO-SPK-010', v_cust1, v_prio_normal, 'Finishing panel — demo rework QC', 'in_production', v_eng, now() - interval '8 days', current_date + 2, now() - interval '6 hours')
+  ON CONFLICT (nomor_spk) DO NOTHING RETURNING id INTO v_spk10;
+  IF v_spk10 IS NULL THEN SELECT id INTO v_spk10 FROM spk WHERE nomor_spk = 'DEMO-SPK-010'; END IF;
+  INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES
+    (v_spk10, v_proc_finish, 1, v_kry4), (v_spk10, v_proc_fab, 2, v_kry3)
+  ON CONFLICT (spk_id, urutan_ke) DO NOTHING;
+  INSERT INTO material_log (spk_id, tanggal_datang, status_material, user_id, created_at)
+    SELECT v_spk10, now() - interval '8 days', 'ready', v_admin, now() - interval '8 days' WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk10);
+  INSERT INTO qc_log (spk_id, hasil, catatan, proses_tujuan_rework_id, user_id, waktu)
+    SELECT v_spk10, 'ng', 'Goresan permukaan, perlu finishing ulang — demo', v_proc_finish, v_qc, now() - interval '1 day'
+    WHERE NOT EXISTS (SELECT 1 FROM qc_log WHERE spk_id = v_spk10);
+  INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan, created_at) VALUES
+    (v_spk10, v_proc_finish, 'waiting', NULL, NULL, NULL, now() - interval '8 days'),
+    (v_spk10, v_proc_finish, 'running', v_owner, v_kry4, 'Finishing — demo', now() - interval '7 days'),
+    (v_spk10, v_proc_finish, 'finished', v_owner, v_kry4, 'Selesai — demo', now() - interval '6 days'),
+    (v_spk10, v_proc_finish, 'waiting', v_qc, NULL, 'Rework QC: finishing ulang — demo', now() - interval '1 day')
+  ON CONFLICT DO NOTHING;
+
+  -- SPK 11: closed kedua (diambil sendiri) ---------------------------------------
+  INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, status_umum, created_by, tanggal_input, tanggal_deadline, updated_at)
+  VALUES ('DEMO-SPK-011', v_cust2, v_prio_high, 'Panel cover — demo closed diambil', 'closed', v_eng, now() - interval '10 days', now() - interval '4 days', now() - interval '4 days')
+  ON CONFLICT (nomor_spk) DO NOTHING RETURNING id INTO v_spk11;
+  IF v_spk11 IS NULL THEN SELECT id INTO v_spk11 FROM spk WHERE nomor_spk = 'DEMO-SPK-011'; END IF;
+  INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES (v_spk11, v_proc_finish, 1, v_kry4) ON CONFLICT (spk_id, urutan_ke) DO NOTHING;
+  INSERT INTO material_log (spk_id, tanggal_datang, status_material, user_id, created_at)
+    SELECT v_spk11, now() - interval '10 days', 'ready', v_admin, now() - interval '10 days' WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk11);
+  INSERT INTO activity_log (spk_id, proses_id, status, user_id, karyawan_id, catatan, created_at) VALUES
+    (v_spk11, v_proc_finish, 'waiting', NULL, NULL, NULL, now() - interval '10 days'),
+    (v_spk11, v_proc_finish, 'running', v_owner, v_kry4, 'Finishing cover — demo', now() - interval '9 days'),
+    (v_spk11, v_proc_finish, 'finished', v_owner, v_kry4, 'Selesai — demo', now() - interval '8 days')
+  ON CONFLICT DO NOTHING;
+  INSERT INTO qc_log (spk_id, hasil, catatan, user_id, waktu)
+    SELECT v_spk11, 'ok', 'Lolos QC — demo', v_qc, now() - interval '5 days' WHERE NOT EXISTS (SELECT 1 FROM qc_log WHERE spk_id = v_spk11);
+  INSERT INTO delivery_log (spk_id, nomor_surat_jalan, driver, kendaraan, metode_pengiriman, nama_pengambil, status_delivery, tanggal_kirim, user_id)
+    SELECT v_spk11, 'DEMO-SJ-011', 'Diambil: Kurir Demo', 'Diambil Sendiri', 'diambil', 'Kurir Demo', 'closed', now() - interval '4 days', v_admin
+    WHERE NOT EXISTS (SELECT 1 FROM delivery_log WHERE spk_id = v_spk11);
+
+  -- SPK 12: waiting_material kedua -----------------------------------------------
+  INSERT INTO spk (nomor_spk, customer_id, prioritas_id, catatan_engineering, status_umum, created_by, tanggal_input, tanggal_deadline, updated_at)
+  VALUES ('DEMO-SPK-012', v_cust3, v_prio_urgent, 'Pipa hollow 40x40 — demo belum datang', 'waiting_material', v_eng, now(), current_date + 5, now())
+  ON CONFLICT (nomor_spk) DO NOTHING RETURNING id INTO v_spk12;
+  IF v_spk12 IS NULL THEN SELECT id INTO v_spk12 FROM spk WHERE nomor_spk = 'DEMO-SPK-012'; END IF;
+  INSERT INTO spk_routing (spk_id, proses_id, urutan_ke, karyawan_id) VALUES (v_spk12, v_proc_laser, 1, v_kry1) ON CONFLICT (spk_id, urutan_ke) DO NOTHING;
+  INSERT INTO material_log (spk_id, status_material, created_at)
+    SELECT v_spk12, 'waiting', now() WHERE NOT EXISTS (SELECT 1 FROM material_log WHERE spk_id = v_spk12);
+
+  RAISE NOTICE 'Data demo selesai: DEMO-SPK-001..012';
 END $$;

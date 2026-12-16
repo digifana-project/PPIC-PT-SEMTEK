@@ -192,6 +192,11 @@ export const SpkTracking = () => {
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono text-xs text-slate-400">Tgl: {spk.tanggal_input}</span>
+                    {spk.tanggal_deadline && (
+                      <Badge variant={new Date(spk.tanggal_deadline) < new Date() && spk.status_umum !== 'closed' ? 'danger' : 'warning'} size="sm" className="font-bold">
+                        Deadline: {new Date(spk.tanggal_deadline).toLocaleDateString('id-ID')}
+                      </Badge>
+                    )}
                     {spk.prioritas_id === 1 ? (
                       <Badge variant="danger" size="sm" className="font-bold flex items-center gap-1 animate-pulse">
                         <Flame className="h-3 w-3" />

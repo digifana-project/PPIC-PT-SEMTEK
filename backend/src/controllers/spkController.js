@@ -2,7 +2,7 @@ const db = require('../config/db');
 const { newId } = require('../utils/ids');
 
 exports.createSpk = async (req, res) => {
-  const { nomor_spk, customer_id, prioritas_id, catatan_engineering, routing } = req.body;
+  const { nomor_spk, customer_id, prioritas_id, catatan_engineering, tanggal_deadline, routing } = req.body;
   if (!nomor_spk || !customer_id || !Array.isArray(routing) || routing.length === 0) {
     return res.status(400).json({ success: false, message: 'Nomor SPK, Customer, dan Routing (minimal 1 proses) wajib diisi.' });
   }
@@ -88,7 +88,7 @@ exports.getSpkDetail = async (req, res) => {
 exports.getTracking = async (req, res) => {
   try {
     const { rows: spks } = await db.query(`
-      SELECT s.id, s.nomor_spk, s.customer_id, s.prioritas_id, s.status_umum, s.tanggal_input,
+      SELECT s.id, s.nomor_spk, s.customer_id, s.prioritas_id, s.status_umum, s.tanggal_input, s.tanggal_deadline,
              c.nama AS nama_customer, p.label AS prioritas_label, p.level AS prioritas_level
       FROM spk s
       JOIN customers c ON c.id = s.customer_id
@@ -131,7 +131,7 @@ exports.getCompletedSpk = async (req, res) => {
     const { rows } = await db.query(`
       SELECT s.id, s.nomor_spk, s.customer_id,
              c.nama AS nama_customer, p.label AS prioritas_label, p.level AS prioritas_level,
-             s.tanggal_input, s.updated_at AS tanggal_selesai,
+             s.tanggal_input, s.tanggal_deadline, s.updated_at AS tanggal_selesai,
              dl.nomor_surat_jalan, dl.driver, dl.kendaraan, dl.catatan,
              dl.metode_pengiriman, dl.tanggal_kirim
       FROM spk s

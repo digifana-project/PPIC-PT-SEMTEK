@@ -51,8 +51,9 @@ export const TvWorkshop2 = () => {
 
   const fetchData = async () => {
     try {
-      const res = await apiRequest('/work-queue');
-      setActiveTasks(res || []);
+      // Sumber sama persis dengan TV Live: endpoint publik /tv/workshop.
+      const res = await apiRequest('/tv/workshop');
+      setActiveTasks(res?.queue || []);
       setLoading(false);
     } catch (error) {
       console.error('Error fetching live tv data:', error);

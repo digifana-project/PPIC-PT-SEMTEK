@@ -37,19 +37,19 @@ export const Sidebar = ({ isOpen, onClose }) => {
           name: 'Dashboard Utama',
           path: '/',
           icon: LayoutDashboard,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
+          roles: ['owner', 'admin_produksi', 'supervisor'],
         },
         {
           name: 'Layar TV Workshop (Live)',
           path: '/tv-workshop',
           icon: Tv,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
+          roles: ['owner', 'admin_produksi', 'supervisor'],
         },
         {
           name: 'Live TV 2 (10 Stasiun)',
           path: '/tv2',
           icon: Tv,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
+          roles: ['owner', 'admin_produksi', 'supervisor'],
         },
       ],
     },
@@ -85,7 +85,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
     },
     {
       title: 'OPERASIONAL PRODUKSI',
-      roles: ['owner', 'admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
+      roles: ['admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
       items: [
         {
           name: 'Registrasi SPK',

@@ -158,7 +158,7 @@ export const SpkRegister = () => {
         body: payload
       });
 
-      setSuccessMsg(`SPK ${formData.nomor_spk} berhasil didaftarkan dan masuk ke antrean Material.`);
+      setSuccessMsg(`SPK ${formData.nomor_spk} berhasil didaftarkan pada ${new Date().toLocaleString('id-ID')} dan masuk ke antrean Material.${formData.tanggal_deadline ? ` Deadline: ${new Date(formData.tanggal_deadline).toLocaleDateString('id-ID')}.` : ''}`);
       
       // Reset form
       setFormData({
@@ -349,6 +349,19 @@ export const SpkRegister = () => {
                     <option key={p.id} value={p.id}>{p.label}</option>
                   ))}
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-heading mb-1.5">
+                  Tanggal Deadline (Opsional)
+                </label>
+                <input
+                  type="date"
+                  value={formData.tanggal_deadline || ''}
+                  onChange={(e) => setFormData({...formData, tanggal_deadline: e.target.value})}
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                />
+                <p className="text-[11px] text-slate-400 mt-1">Tanggal input tercatat otomatis saat SPK disimpan.</p>
               </div>
 
               <div>

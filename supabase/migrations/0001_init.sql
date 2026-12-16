@@ -130,6 +130,7 @@ CREATE TABLE spk (
     prioritas_id        UUID REFERENCES prioritas(id),
     catatan_engineering TEXT,
     status_umum         spk_status NOT NULL DEFAULT 'waiting_material',
+    tanggal_deadline    TIMESTAMPTZ,
     created_by          UUID NOT NULL REFERENCES users(id),
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),

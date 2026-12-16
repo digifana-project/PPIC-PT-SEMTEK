@@ -280,6 +280,9 @@ export const SpkCompleted = () => {
                       <div className="font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <span>{item.nomor_spk}</span>
                       </div>
+                      <div className="mt-1 text-[11px] font-mono text-slate-400">
+                        Deadline: {item.tanggal_deadline ? new Date(item.tanggal_deadline).toLocaleDateString('id-ID') : '-'}
+                      </div>
                       <div className="mt-1">
                         {item.prioritas_level === 1 || item.prioritas_id === 1 ? (
                           <Badge variant="danger" size="sm" className="font-bold">Urgent (Cito)</Badge>
