@@ -5,5 +5,5 @@ const { authenticateToken, authorizeRoles } = require('../middlewares/auth');
 
 router.get('/waiting', authenticateToken, c.getWaiting);
 router.get('/history', authenticateToken, c.getHistory);
-router.post('/inspect', authenticateToken, authorizeRoles('qc', 'owner', 'supervisor'), c.inspect);
+router.post('/inspect', authenticateToken, authorizeRoles('engineering', 'owner'), c.inspect);
 module.exports = router;

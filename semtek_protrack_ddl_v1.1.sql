@@ -49,10 +49,7 @@ CREATE TYPE user_role AS ENUM (
     'engineering',
     'admin_produksi',
     'operator',
-    'qc',
-    'supervisor',
-    'owner',
-    'admin_system'
+    'owner'
 );
 -- Catatan: 'marketing' tidak ada di enum ini karena Marketing tidak login ke sistem (PRD 2.3 & 3).
 
@@ -61,13 +58,14 @@ CREATE TYPE record_status AS ENUM ('active', 'inactive');
 CREATE TYPE proses_tipe AS ENUM ('internal', 'subcont');
 
 CREATE TYPE spk_status AS ENUM (
+    'waiting_engineering',
     'waiting_material',
     'in_production',
     'delivery',
     'closed'
 );
 
-CREATE TYPE material_status AS ENUM ('waiting', 'ready');
+CREATE TYPE material_status AS ENUM ('waiting', 'ordered', 'ready');
 
 CREATE TYPE activity_status AS ENUM ('waiting', 'running', 'finished');
 
@@ -174,6 +172,9 @@ CREATE TABLE spk (
     tanggal_input         TIMESTAMPTZ NOT NULL DEFAULT now(),
     prioritas_id          INT REFERENCES prioritas(id),
     catatan_engineering   TEXT,
+    jenis_material        TEXT,  -- Fase revisi: diisi Engineering
+    gambar_kerja          TEXT,  -- Fase revisi: tautan/nama file desain
+    tanggal_deadline      TIMESTAMPTZ,
     status_umum           spk_status NOT NULL DEFAULT 'waiting_material',  -- status BESAR saja (PRD 6.3)
     created_by            INT NOT NULL REFERENCES users(id),
     created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),

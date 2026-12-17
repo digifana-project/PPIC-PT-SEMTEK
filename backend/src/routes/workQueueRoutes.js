@@ -8,5 +8,5 @@ router.get('/', c.getWorkQueue);
 router.post('/start', c.startWork);
 router.post('/finish', c.finishWork);
 router.post('/pending', c.pendingWork);
-router.post('/priority', checkRole(['supervisor', 'owner', 'admin_produksi']), c.setPriority);
+router.post('/priority', checkRole(['owner', 'admin_produksi']), c.setPriority);
 module.exports = router;

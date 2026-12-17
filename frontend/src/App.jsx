@@ -32,7 +32,7 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
-const TV_ROLES = ['owner', 'admin_produksi', 'supervisor'];
+const TV_ROLES = ['owner', 'admin_produksi', 'engineering'];
 const TvRoute = ({ children }) => {
   const { isAuthenticated, user } = useAuthStore();
   if (!isAuthenticated) return <Navigate to="/login" replace />;

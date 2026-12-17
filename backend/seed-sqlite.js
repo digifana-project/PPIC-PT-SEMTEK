@@ -72,7 +72,7 @@ async function main() {
 
     const demoUsers = [
       ['owner', 'owner123', 'owner'], ['admin_prod', 'prod123', 'admin_produksi'],
-      ['engineering', 'eng123', 'engineering'], ['supervisor', 'spv123', 'supervisor'],
+      ['engineering', 'eng123', 'engineering'], ['supervisor', 'spv123', 'admin_produksi'],
       ['qc', 'qc123', 'qc'], ['operator', 'op123', 'operator'],
     ];
     for (const [username, password, role] of demoUsers) {

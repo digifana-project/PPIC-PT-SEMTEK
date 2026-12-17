@@ -4,20 +4,6 @@ const db = require('../config/db');
 // CASE/SUM alih-alih FILTER, lead time dan daftar proses dihitung/digabung di JS.
 exports.getSummary = async (req, res) => {
   try {
-    const kpiRes = await db.query(`
-      SELECT status_umum, tanggal_input, updated_at
-      FROM spk WHERE deleted_at IS NULL
-    `);
-    let closedSpk = 0, wipSpk = 0, leadDaysTotal = 0;
-    for (const r of kpiRes.rows) {
-      if (r.status_umum === 'closed') {
-        closedSpk++;
-        const ms = new Date(r.updated_at) - new Date(r.tanggal_input);
-        if (!Number.isNaN(ms) && ms > 0) leadDaysTotal += ms / 86400000;
-      }
-      if (['in_production', 'qc_inspection', 'waiting_material'].includes(r.status_umum)) wipSpk++;
-    }
-
     const bottleneckRes = await db.query(`
       SELECT d.id AS departemen_id, d.nama AS nama_departemen,
              SUM(CASE WHEN l.status IN ('waiting','running','pending') THEN 1 ELSE 0 END) AS antrean_count,
@@ -104,13 +90,6 @@ exports.getSummary = async (req, res) => {
     }
 
     res.json({
-      kpi: {
-        totalSpk: kpiRes.rows.length,
-        closedSpk,
-        wipSpk,
-        onTimeRate: closedSpk > 0 ? 100 : 0,
-        avgLeadTime: closedSpk > 0 ? (leadDaysTotal / closedSpk).toFixed(1) : '0.0',
-      },
       bottlenecks: bottleneckRes.rows.map((r) => ({
         ...r,
         antrean_count: Number(r.antrean_count || 0),

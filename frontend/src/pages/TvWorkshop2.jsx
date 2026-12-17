@@ -17,21 +17,12 @@ import {
 } from 'lucide-react';
 import { Card } from '../components/ui/Card';
 
-const STATIONS = [
-  'Laser Cutting',
-  'Laser Pipa',
-  'Bending',
-  'Roll Pipa & Press Pipa',
-  'Machining',
-  'Fabrikasi',
-  'Finishing',
-  'Powder Coating',
-  'Assembling',
-  'Subcont'
-];
+// Fase 3: daftar stasiun diambil dari /proses (dinamis), fallback dari antrean aktif.
+const FALLBACK_STATIONS = ['Subcont'];
 
 export const TvWorkshop2 = () => {
   const [activeTasks, setActiveTasks] = useState([]);
+  const [stations, setStations] = useState(FALLBACK_STATIONS);
   const [loading, setLoading] = useState(true);
   const [time, setTime] = useState(new Date());
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -53,7 +44,12 @@ export const TvWorkshop2 = () => {
     try {
       // Sumber sama persis dengan TV Live: endpoint publik /tv/workshop.
       const res = await apiRequest('/tv/workshop');
-      setActiveTasks(res?.queue || []);
+      setActiveTasks(res?.queue || res?.activeWorkQueue || []);
+      try {
+        const procRes = await apiRequest('/proses');
+        const names = (procRes?.data || []).map((pr) => pr.nama_proses).filter(Boolean);
+        if (names.length > 0) setStations(names.includes('Subcont') ? names : [...names, 'Subcont']);
+      } catch (e) { /* fallback tetap dari antrean */ }
       setLoading(false);
     } catch (error) {
       console.error('Error fetching live tv data:', error);
@@ -115,7 +111,8 @@ export const TvWorkshop2 = () => {
   // Sinkron dengan TV Live: tampilkan semua antrean aktif (waiting/running/pending).
   const runningTasks = activeTasks;
 
-  const groupedTasks = STATIONS.reduce((acc, station) => {
+  const dynamicStations = [...stations, ...new Set(runningTasks.map((t) => t.nama_proses).filter(Boolean))].filter((v, i, a) => a.indexOf(v) === i);
+  const groupedTasks = dynamicStations.reduce((acc, station) => {
     acc[station] = [];
     return acc;
   }, {});
@@ -126,7 +123,7 @@ export const TvWorkshop2 = () => {
       groupedTasks['Subcont'].push(task);
     } else {
       // Find matching station (case insensitive just in case)
-      const station = STATIONS.find(s => s.toLowerCase() === task.nama_proses?.toLowerCase());
+      const station = dynamicStations.find(s => s.toLowerCase() === task.nama_proses?.toLowerCase());
       if (station) {
         groupedTasks[station].push(task);
       }
@@ -241,7 +238,7 @@ export const TvWorkshop2 = () => {
       <main id="tv-scroll-container" className="flex-1 overflow-y-auto custom-scrollbar">
         {/* Grid Layout (Exactly 5 columns, 2 rows for 10 items) */}
         <div className="grid grid-cols-5 gap-4 lg:gap-6 pb-12">
-          {STATIONS.map((station, idx) => {
+          {dynamicStations.map((station, idx) => {
             const tasks = groupedTasks[station] || [];
             
             return (

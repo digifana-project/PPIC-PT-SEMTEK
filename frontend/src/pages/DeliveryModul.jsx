@@ -179,7 +179,7 @@ export const DeliveryModul = () => {
         </Button>
       </div>
 
-      {/* KPI Metrics */}
+      {/* Ringkasan */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card hoverEffect className="p-5 border-l-4 border-l-brand-500 space-y-2">
           <div className="flex items-center justify-between text-slate-500">

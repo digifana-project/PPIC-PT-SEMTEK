@@ -13,7 +13,7 @@ exports.getWorkshop = async (req, res) => {
         WHERE a2.spk_id = a.spk_id AND a2.proses_id = a.proses_id
       ) AND a.status IN ('waiting', 'running', 'pending')
     `;
-    const [queueRes, qcRes, deliveryRes, kpiRes] = await Promise.all([
+    const [queueRes, qcRes, deliveryRes] = await Promise.all([
       db.query(`
         WITH latest AS (${latest})
         SELECT l.id AS activity_id, l.spk_id, l.proses_id, l.catatan,
@@ -76,13 +76,6 @@ exports.getWorkshop = async (req, res) => {
           AND NOT EXISTS (SELECT 1 FROM delivery_log d WHERE d.spk_id = s.id AND d.status_delivery = 'in_transit')
         ORDER BY s.updated_at ASC
       `),
-      db.query(`
-        SELECT SUM(CASE WHEN status_umum = 'in_production' THEN 1 ELSE 0 END) AS in_production,
-               SUM(CASE WHEN status_umum = 'qc_inspection' THEN 1 ELSE 0 END) AS qc,
-               SUM(CASE WHEN status_umum = 'in_transit' THEN 1 ELSE 0 END) AS delivery,
-               COUNT(*) AS open_spk
-        FROM spk WHERE deleted_at IS NULL
-      `),
     ]);
 
     // Dedupe per (spk, proses): simpan baris paling baru saja.
@@ -95,16 +88,7 @@ exports.getWorkshop = async (req, res) => {
     const queue = [...byKey.values()].sort((a, b) =>
       (a.prioritas_level ?? 99) - (b.prioritas_level ?? 99) || new Date(a.status_waktu) - new Date(b.status_waktu)
     );
-    const kpi = kpiRes.rows[0] || {};
-
     res.json({
-      kpi: {
-        in_production: Number(kpi.in_production || 0),
-        qc: Number(kpi.qc || 0),
-        delivery: Number(kpi.delivery || 0),
-        closed_today: 0,
-        open_spk: Number(kpi.open_spk || 0),
-      },
       queue,
       activeWorkQueue: queue,
       urgentTasks: queue.filter((t) => t.prioritas_level === 1),

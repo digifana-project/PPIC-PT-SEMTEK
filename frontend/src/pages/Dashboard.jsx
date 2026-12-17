@@ -101,18 +101,6 @@ export const Dashboard = () => {
           subtitle: 'Pengelolaan operasional manufaktur, verifikasi material, subcont, delivery, dan master data pabrik.',
           badge: 'Production & System Administrator',
         };
-      case 'supervisor':
-        return {
-          title: 'Lantai Supervisi Pabrik, Supervisor 📊',
-          subtitle: 'Monitoring beban kerja lintas stasiun, antrean mesin, dan percepatan SPK prioritas tinggi.',
-          badge: 'Production Supervisor View',
-        };
-      case 'qc':
-        return {
-          title: 'Pos Inspeksi Kualitas (QC) 🔍',
-          subtitle: 'Verifikasi kepatuhan dimensi, hasil uji visual, dan otorisasi kelolosan produk jadi.',
-          badge: 'Quality Control Station',
-        };
       case 'operator':
       default:
         return {
@@ -502,78 +490,6 @@ export const Dashboard = () => {
         </Card>
       )}
 
-      {/* ========================================================= */}
-      {/* 6. VIEW KHUSUS: SUPERVISOR */}
-      {/* ========================================================= */}
-      {user?.role === 'supervisor' && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold font-heading text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <Factory className="h-5 w-5 text-brand-500" />
-              <span>Supervisi Seluruh Lantai Produksi</span>
-            </h2>
-            <Badge variant="primary">Semua Departemen</Badge>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Card hoverEffect className="p-5 space-y-2 border-l-4 border-l-brand-500">
-              <div className="text-xs font-bold text-slate-400 uppercase font-heading">Laser Cutting</div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">1 Aktif</div>
-              <p className="text-xs text-emerald-500 flex items-center gap-1 font-semibold"><Check className="h-3 w-3" /> Mesin Beroperasi</p>
-            </Card>
-            <Card hoverEffect className="p-5 space-y-2 border-l-4 border-l-slate-400">
-              <div className="text-xs font-bold text-slate-400 uppercase font-heading">Bending & Forming</div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white font-heading">0 Antrean</div>
-              <p className="text-xs text-slate-500">Standby</p>
-            </Card>
-            <Card hoverEffect className="p-5 space-y-2 border-l-4 border-l-rose-500">
-              <div className="text-xs font-bold text-slate-400 uppercase font-heading">SPK Urgent (Cito)</div>
-              <div className="text-2xl font-extrabold text-rose-500 font-heading">1 SPK</div>
-              <p className="text-xs text-rose-500 flex items-center gap-1 font-semibold"><Flame className="h-3 w-3" /> Prioritas Utama</p>
-            </Card>
-          </div>
-
-          <div className="flex justify-end">
-            <Link to="/work-queue">
-              <Button size="lg">
-                <PlaySquare className="h-5 w-5" />
-                <span>Buka Work Queue (Mode Supervisor)</span>
-              </Button>
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================= */}
-      {/* 7. VIEW KHUSUS: QUALITY CONTROL (QC) */}
-      {/* ========================================================= */}
-      {user?.role === 'qc' && (
-        <div className="space-y-6">
-          <Card className="p-6 border-l-4 border-l-brand-500 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-brand-500/10 text-brand-500">
-                <ClipboardCheck className="h-8 w-8" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold font-heading text-slate-900 dark:text-white">
-                  Pos Pemeriksaan Kualitas & Dimensi (QC)
-                </h2>
-                <p className="text-sm text-slate-500">
-                  Lakukan inspeksi visual, kelurusan, dan toleransi ukuran sebelum produk diserahkan ke delivery.
-                </p>
-              </div>
-            </div>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Link to="/qc">
-                <Button>
-                  <ClipboardCheck className="h-4 w-4" />
-                  <span>Buka Layar Inspeksi QC</span>
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </div>
-      )}
     </div>
   );
 };

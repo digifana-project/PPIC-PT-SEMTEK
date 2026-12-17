@@ -31,61 +31,55 @@ export const Sidebar = ({ isOpen, onClose }) => {
   const navItems = [
     {
       title: 'DASHBOARD & MONITORING',
-      roles: ['owner', 'admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
+      roles: ['owner', 'admin_produksi', 'engineering', 'operator'],
       items: [
         {
           name: 'Dashboard Utama',
           path: '/',
           icon: LayoutDashboard,
-          roles: ['owner', 'admin_produksi', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: 'Layar TV Workshop (Live)',
           path: '/tv-workshop',
           icon: Tv,
-          roles: ['owner', 'admin_produksi', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: 'Live TV 2 (10 Stasiun)',
           path: '/tv2',
           icon: Tv,
-          roles: ['owner', 'admin_produksi', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
       ],
     },
     {
       title: 'LAPORAN & ANALITIK',
-      roles: ['owner', 'admin_produksi', 'engineering', 'supervisor'],
+      roles: ['owner', 'admin_produksi', 'engineering'],
       items: [
-        {
-          name: '1. KPI & Bottleneck',
-          path: '/reports?tab=executive',
-          icon: BarChart3,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor'],
-        },
         {
           name: '2. Kinerja Operator',
           path: '/reports?tab=operator',
           icon: Users,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: '3. Evaluasi Vendor',
           path: '/reports?tab=vendor',
           icon: Truck,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: '4. Audit Trail SPK',
           path: '/reports?tab=audit',
           icon: FileText,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
       ],
     },
     {
       title: 'OPERASIONAL PRODUKSI',
-      roles: ['admin_produksi', 'engineering', 'supervisor', 'qc', 'operator'],
+      roles: ['admin_produksi', 'engineering', 'operator'],
       items: [
         {
           name: 'Registrasi SPK',
@@ -97,31 +91,31 @@ export const Sidebar = ({ isOpen, onClose }) => {
           name: 'Pelacakan & Timeline SPK',
           path: '/spk-tracking',
           icon: FileText,
-          roles: ['owner', 'admin_produksi', 'engineering', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: 'Modul Material',
           path: '/material',
           icon: PackageSearch,
-          roles: ['owner', 'admin_produksi'],
+          roles: ['owner', 'engineering'],
         },
         {
           name: 'Work Queue (Antrean Kerja)',
           path: '/work-queue',
           icon: PlaySquare,
-          roles: ['supervisor', 'operator'],
+          roles: ['operator', 'admin_produksi', 'engineering'],
         },
         {
           name: 'Modul Subcont (Vendor)',
           path: '/subcont',
           icon: Building2,
-          roles: ['owner', 'admin_produksi', 'supervisor'],
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: 'Quality Control (QC)',
           path: '/qc',
           icon: ClipboardCheck,
-          roles: ['supervisor', 'qc'],
+          roles: ['engineering', 'owner'],
         },
         {
           name: 'Delivery & Surat Jalan',
@@ -141,6 +135,12 @@ export const Sidebar = ({ isOpen, onClose }) => {
       title: 'PENGATURAN MASTER DATA',
       roles: ['owner', 'admin_produksi', 'engineering'],
       items: [
+        {
+          name: 'Manajemen User',
+          path: '/master/users',
+          icon: Users,
+          roles: ['owner', 'admin_produksi'],
+        },
         {
           name: 'Master Departemen',
           path: '/master/departemen',

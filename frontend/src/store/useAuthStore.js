@@ -6,10 +6,7 @@ export const formatRoleName = (role) => {
     owner: 'Owner',
     admin_produksi: 'Admin Produksi',
     engineering: 'Engineering',
-    supervisor: 'Supervisor',
-    qc: 'Quality Control',
     operator: 'Operator',
-    admin_system: 'Admin System',
   };
   return roleMap[role.toLowerCase()] || role.replace('_', ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 };

@@ -5,8 +5,8 @@ const { newId } = require('../utils/ids');
 exports.getWorkQueue = async (req, res) => {
   try {
     const { departemen_id, role } = req.user;
-    // Operator hanya melihat departemennya (PRD §3). Override query hanya untuk supervisor/owner/admin.
-    const bolehOverride = ['supervisor', 'owner', 'admin_system', 'admin_produksi'].includes(role);
+    // Operator hanya melihat departemennya. Override query hanya untuk admin_produksi/owner.
+    const bolehOverride = ['owner', 'admin_produksi'].includes(role);
     const targetDeptId = bolehOverride && req.query.departemen_id ? req.query.departemen_id : departemen_id;
 
     const deptFilterStr = targetDeptId ? 'AND dp.departemen_id = $1' : '';
@@ -165,7 +165,7 @@ exports.pendingWork = async (req, res) => {
   }
 };
 
-// POST /work-queue/priority — supervisor ubah prioritas SPK
+// POST /work-queue/priority — admin_produksi/owner ubah prioritas SPK
 exports.setPriority = async (req, res) => {
   const { spk_id, prioritas_id } = req.body;
   if (!spk_id || !prioritas_id) return res.status(400).json({ success: false, message: 'spk_id dan prioritas_id wajib diisi.' });

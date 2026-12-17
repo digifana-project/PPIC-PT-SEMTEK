@@ -69,11 +69,10 @@ export const TvWorkshop = () => {
     }
   };
 
-  // Group active tasks by station/process — sinkron TV Live & TV2: satu sumber /tv/workshop
-  const queue = data.activeWorkQueue || data.queue || [];
-  const laserTasks = queue.filter(t => (t.nama_proses || '').toLowerCase().includes('laser'));
-  const bendingTasks = queue.filter(t => (t.nama_proses || '').toLowerCase().includes('bending'));
-  const weldingTasks = queue.filter(t => (t.nama_proses || '').toLowerCase().includes('welding') || (t.nama_proses || '').toLowerCase().includes('fabrikasi'));
+  // Fase 3 dinamis: kolom dari nama_proses unik di antrean (bukan daftar hardcoded).
+  const queue = data.activeWorkQueue || data.queue || data.queueList || [];
+  const prosesNames = [...new Set(queue.map((t) => t.nama_proses || 'Proses').filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const tasksByProses = (name) => queue.filter((t) => (t.nama_proses || '') === name);
   const subcontTasks = queue.filter(t => t.tipe_proses === 'subcont' || !!t.nama_vendor);
 
   return (
@@ -164,161 +163,58 @@ export const TvWorkshop = () => {
         </div>
       )}
 
-      {/* Main Multi-Station Live Columns */}
-      <main className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        {/* Column 1: Laser Cutting */}
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
-            <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
-              <Factory className="h-4 w-4 text-brand-400" />
-              <span>Laser Cutting</span>
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 text-xs font-bold">
-              {laserTasks.length} SPK
-            </span>
-          </div>
-          <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
-            {laserTasks.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500 font-medium">Stasiun Standby</div>
-            ) : (
-              laserTasks.map(t => (
-                <div
-                  key={t.activity_id}
-                  className={`p-3 rounded-xl border text-xs space-y-1.5 transition-all ${
-                    t.prioritas_level === 1
-                      ? 'bg-rose-950/40 border-rose-500/80 text-rose-100 shadow-md'
-                      : t.activity_status === 'running'
-                        ? 'bg-brand-950/40 border-brand-500 text-brand-100'
-                        : 'bg-slate-850 border-slate-700/60 text-slate-200'
-                  }`}
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono font-bold text-white text-sm">{t.nomor_spk}</span>
-                    {t.prioritas_level === 1 ? (
-                      <span className="px-1.5 py-0.5 rounded bg-rose-600 text-[10px] font-black uppercase text-white animate-pulse">URGENT</span>
-                    ) : (
-                      <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                        t.activity_status === 'running' ? 'bg-brand-600 text-white' : t.activity_status === 'pending' ? 'bg-rose-600 text-white' : 'bg-amber-600/60 text-amber-200'
-                      }`}>
-                        {t.activity_status}
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-slate-400 truncate">{t.nama_customer}</div>
-                  {t.catatan && (
-                    <div className="text-[11px] font-medium text-brand-300 dark:text-brand-300 truncate bg-brand-950/50 px-2 py-0.5 rounded border border-brand-800/40">
-                      ▶ {t.catatan}
+      {/* Main Multi-Station Live Columns (dinamis per proses) */}
+      {/* Main Multi-Station Live Columns (dinamis per proses) */}
+      <main className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        {prosesNames.map((nama) => (
+          <div key={nama} className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
+            <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
+              <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
+                <Factory className="h-4 w-4 text-brand-400" />
+                <span>{nama}</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-400 text-xs font-bold">
+                {tasksByProses(nama).length} SPK
+              </span>
+            </div>
+            <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
+              {tasksByProses(nama).length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-500 font-medium">Stasiun Standby</div>
+              ) : (
+                tasksByProses(nama).map((t) => (
+                  <div key={t.activity_id} className={`p-3 rounded-xl border text-xs space-y-1.5 transition-all ${t.prioritas_level === 1 ? 'bg-rose-950/40 border-rose-500/80 text-rose-100 shadow-md' : t.activity_status === 'running' ? 'bg-brand-950/40 border-brand-500 text-brand-100' : 'bg-slate-850 border-slate-700/60 text-slate-200'}`}>
+                    <div className="flex justify-between items-center">
+                      <span className="font-mono font-bold text-white text-sm">{t.nomor_spk}</span>
+                      {t.prioritas_level === 1 ? (
+                        <span className="px-1.5 py-0.5 rounded bg-rose-600 text-[10px] font-black uppercase text-white animate-pulse">URGENT</span>
+                      ) : (
+                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${t.activity_status === 'running' ? 'bg-brand-600 text-white' : t.activity_status === 'pending' ? 'bg-rose-600 text-white' : 'bg-amber-600/60 text-amber-200'}`}>{t.activity_status}</span>
+                      )}
                     </div>
-                  )}
-                  <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1">
-                    <Clock className="h-3 w-3" />
-                    <span>Masuk: {new Date(t.status_waktu).toLocaleTimeString('id-ID')}</span>
+                    <div className="text-slate-400 truncate">{t.nama_customer}</div>
+                    {t.catatan && <div className="text-[11px] font-medium text-brand-300 truncate bg-brand-950/50 px-2 py-0.5 rounded border border-brand-800/40">▶ {t.catatan}</div>}
+                    <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1"><Clock className="h-3 w-3" /><span>Masuk: {new Date(t.status_waktu).toLocaleTimeString('id-ID')}</span></div>
                   </div>
-                </div>
-              ))
-            )}
+                ))
+              )}
+            </div>
           </div>
-        </div>
+        ))}
 
-        {/* Column 2: Bending & Forming */}
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
-            <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
-              <Layers className="h-4 w-4 text-cyan-400" />
-              <span>Bending & Forming</span>
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold">
-              {bendingTasks.length} SPK
-            </span>
-          </div>
-          <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
-            {bendingTasks.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500 font-medium">Stasiun Standby</div>
-            ) : (
-              bendingTasks.map(t => (
-                <div
-                  key={t.activity_id}
-                  className={`p-3 rounded-xl border text-xs space-y-1.5 transition-all ${
-                    t.prioritas_level === 1
-                      ? 'bg-rose-950/40 border-rose-500/80 text-rose-100'
-                      : t.activity_status === 'running'
-                        ? 'bg-cyan-950/40 border-cyan-500 text-cyan-100'
-                        : 'bg-slate-850 border-slate-700/60 text-slate-200'
-                  }`}
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono font-bold text-white text-sm">{t.nomor_spk}</span>
-                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${
-                      t.activity_status === 'pending' ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-300'
-                    }`}>
-                      {t.activity_status}
-                    </span>
-                  </div>
-                  <div className="text-slate-400 truncate">{t.nama_customer}</div>
-                  {t.catatan && (
-                    <div className="text-[11px] font-medium text-cyan-300 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/40 truncate">
-                      ▶ {t.catatan}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Column 3: Welding & Fabrikasi */}
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
-            <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
-              <Flame className="h-4 w-4 text-amber-400" />
-              <span>Welding & Fabrikasi</span>
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">
-              {weldingTasks.length} SPK
-            </span>
-          </div>
-          <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
-            {weldingTasks.length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500 font-medium">Stasiun Standby</div>
-            ) : (
-              weldingTasks.map(t => (
-                <div key={t.activity_id} className="p-3 rounded-xl bg-slate-850 border border-slate-700/60 text-xs space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono font-bold text-white text-sm">{t.nomor_spk}</span>
-                    {t.activity_status === 'pending' && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-600 text-white">
-                        PENDING
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-slate-400 truncate">{t.nama_customer}</div>
-                  {t.catatan && (
-                    <div className="text-[11px] font-medium text-amber-300 bg-amber-950/50 px-2 py-0.5 rounded border border-amber-800/40 truncate">
-                      ▶ {t.catatan}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Column 4: Subcont (Vendor Luar) */}
+        {/* Column: Subcont (Vendor Luar) */}
         <div className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
           <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
             <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-purple-400" />
               <span>Subcont Luar</span>
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-xs font-bold">
-              {subcontTasks.length} SPK
-            </span>
+            <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-xs font-bold">{subcontTasks.length} SPK</span>
           </div>
           <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
             {subcontTasks.length === 0 ? (
               <div className="py-10 text-center text-xs text-slate-500 font-medium">Tidak Ada Pengiriman</div>
             ) : (
-              subcontTasks.map(t => (
+              subcontTasks.map((t) => (
                 <div key={t.activity_id} className="p-3 rounded-xl bg-slate-850 border border-slate-700/60 text-xs space-y-1.5">
                   <div className="font-mono font-bold text-white text-sm">{t.nomor_spk}</div>
                   <div className="text-purple-400 font-semibold">{t.nama_proses}</div>
@@ -328,62 +224,7 @@ export const TvWorkshop = () => {
           </div>
         </div>
 
-        {/* Column 5: Quality Control (QC) */}
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
-            <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
-              <ClipboardCheck className="h-4 w-4 text-emerald-400" />
-              <span>Pos Inspeksi QC</span>
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">
-              {(data.qcWaiting || []).length} Siap Uji
-            </span>
-          </div>
-          <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
-            {(data.qcWaiting || []).length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500 font-medium">Antrean QC Bersih</div>
-            ) : (
-              (data.qcWaiting || []).map(spk => (
-                <div key={spk.id} className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/50 text-xs space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono font-bold text-white text-sm">{spk.nomor_spk}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-[10px] font-bold text-white">READY QC</span>
-                  </div>
-                  <div className="text-slate-400 truncate">{spk.nama_customer}</div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-
-        {/* Column 6: Delivery & Surat Jalan */}
-        <div className="rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col overflow-hidden">
-          <div className="p-3 bg-slate-850 border-b border-slate-800 flex items-center justify-between">
-            <span className="font-heading font-bold text-sm text-slate-200 flex items-center gap-1.5">
-              <Truck className="h-4 w-4 text-emerald-400" />
-              <span>Delivery / Kirim</span>
-            </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-bold">
-              {(data.deliveryReady || []).length} Kirim
-            </span>
-          </div>
-          <div className="p-2.5 flex-1 space-y-2 overflow-y-auto max-h-[65vh]">
-            {(data.deliveryReady || []).length === 0 ? (
-              <div className="py-10 text-center text-xs text-slate-500 font-medium">Standby Kirim</div>
-            ) : (
-              (data.deliveryReady || []).map(spk => (
-                <div key={spk.id} className="p-3 rounded-xl bg-slate-850 border border-slate-700/60 text-xs space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <span className="font-mono font-bold text-white text-sm">{spk.nomor_spk}</span>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-600/30 text-emerald-400 text-[10px] font-bold">Lolos QC</span>
-                  </div>
-                  <div className="text-slate-400 truncate">{spk.nama_customer}</div>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
-      </main>
+              </main>
 
       {/* Footer Info Ticker */}
       <footer className="mt-4 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">

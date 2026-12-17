@@ -3,7 +3,7 @@ const router = express.Router();
 const c = require('../controllers/deliveryController');
 const { authenticateToken, authorizeRoles } = require('../middlewares/auth');
 
-const write = [authenticateToken, authorizeRoles('admin_produksi', 'owner', 'supervisor')];
+const write = [authenticateToken, authorizeRoles('admin_produksi', 'owner')];
 router.get('/ready', authenticateToken, c.getReady);
 router.get('/in-transit', authenticateToken, c.getInTransit);
 router.get('/history', authenticateToken, c.getHistory);

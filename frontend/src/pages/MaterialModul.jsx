@@ -39,6 +39,15 @@ export const MaterialModul = () => {
     setIsModalOpen(true);
   };
 
+  const handleMarkOrdered = async (m) => {
+    try {
+      await apiRequest(`/material/${m.spk_id}/ordered`, { method: 'POST', body: { catatan: 'Material belum tersedia, sudah dipesan.' } });
+      loadData();
+    } catch (err) {
+      alert(err.message || 'Gagal menandai material dipesan.');
+    }
+  };
+
   const handleConfirmReady = async () => {
     if (!selectedSpk) return;
     try {
@@ -78,6 +87,7 @@ export const MaterialModul = () => {
                 <th className="py-3.5 px-4">Prioritas</th>
                 <th className="py-3.5 px-4">Nomor SPK</th>
                 <th className="py-3.5 px-4">Customer</th>
+                <th className="py-3.5 px-4">Jenis Material</th>
                 <th className="py-3.5 px-4">Status Material</th>
                 <th className="py-3.5 px-4 text-right">Aksi</th>
               </tr>
@@ -85,11 +95,11 @@ export const MaterialModul = () => {
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="py-8 text-center text-slate-400">Memuat data antrean material...</td>
+                  <td colSpan="6" className="py-8 text-center text-slate-400">Memuat data antrean material...</td>
                 </tr>
               ) : materials.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="py-12 text-center">
+                  <td colSpan="6" className="py-12 text-center">
                     <CheckCircle2 className="h-10 w-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
                     <p className="text-slate-500 dark:text-slate-400 font-medium">Semua SPK sudah terpenuhi materialnya.</p>
                   </td>
@@ -111,17 +121,30 @@ export const MaterialModul = () => {
                     <td className="py-4 px-4 font-medium">
                       {m.nama_customer}
                     </td>
+                    <td className="py-4 px-4 font-medium">
+                      {m.jenis_material || '-'}
+                      {m.gambar_kerja && (
+                        <div className="text-[11px] text-slate-400 truncate max-w-[180px]">{m.gambar_kerja}</div>
+                      )}
+                    </td>
                     <td className="py-4 px-4">
-                      <div className="flex items-center gap-1.5 text-amber-500 font-medium bg-amber-50 dark:bg-amber-500/10 w-max px-2.5 py-1 rounded-md">
+                      <div className={`flex items-center gap-1.5 font-medium w-max px-2.5 py-1 rounded-md ${m.status_material === 'ordered' ? 'text-brand-600 bg-brand-50 dark:bg-brand-500/10' : 'text-amber-500 bg-amber-50 dark:bg-amber-500/10'}`}>
                         <Clock className="h-4 w-4" />
-                        <span>Menunggu Material</span>
+                        <span>{m.status_material === 'ordered' ? 'Material Dipesan' : 'Menunggu Material'}</span>
                       </div>
                     </td>
                     <td className="py-4 px-4 text-right">
-                      <Button size="sm" onClick={() => handleOpenConfirm(m)} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                        <Check className="h-4 w-4" />
-                        <span>Tandai Material Ready</span>
-                      </Button>
+                      <div className="flex items-center justify-end gap-2">
+                        {m.status_material !== 'ordered' && (
+                          <Button size="sm" variant="outline" onClick={() => handleMarkOrdered(m)}>
+                            <span>Pesan Material</span>
+                          </Button>
+                        )}
+                        <Button size="sm" onClick={() => handleOpenConfirm(m)} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                          <Check className="h-4 w-4" />
+                          <span>Tandai Material Ready</span>
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))

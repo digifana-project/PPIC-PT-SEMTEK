@@ -129,7 +129,7 @@ export const QcModul = () => {
         </Button>
       </div>
 
-      {/* KPI Metrics */}
+      {/* Ringkasan */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Card hoverEffect className="p-5 border-l-4 border-l-brand-500 space-y-2">
           <div className="flex items-center justify-between text-slate-500">
@@ -445,11 +445,7 @@ export const QcModul = () => {
                     </option>
                   ))
                 ) : (
-                  <>
-                    <option value="1">Laser Cutting (Laser Plat SPHC)</option>
-                    <option value="2">Bending & Forming (Bending V-Die)</option>
-                    <option value="3">Welding & Fabrikasi (Welding CO2)</option>
-                  </>
+                  <option value="" disabled>Routing SPK tidak ditemukan</option>
                 )}
               </select>
               <p className="text-xs text-rose-500">

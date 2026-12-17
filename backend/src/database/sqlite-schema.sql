@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS departemen_proses (
 );
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY, nama TEXT NOT NULL, username TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('engineering','admin_produksi','operator','qc','supervisor','owner','admin_system')),
+  role TEXT NOT NULL CHECK (role IN ('engineering','admin_produksi','operator','owner')),
   departemen_id TEXT REFERENCES departemen(id), status TEXT NOT NULL DEFAULT 'active',
   created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), deleted_at TEXT
 );
@@ -52,9 +52,10 @@ CREATE TABLE IF NOT EXISTS mesin (
 CREATE TABLE IF NOT EXISTS spk (
   id TEXT PRIMARY KEY, nomor_spk TEXT NOT NULL UNIQUE, customer_id TEXT NOT NULL REFERENCES customers(id),
   tanggal_input TEXT NOT NULL DEFAULT (datetime('now')), prioritas_id TEXT REFERENCES prioritas(id),
-  catatan_engineering TEXT,
+  catatan_engineering TEXT, jenis_material TEXT, gambar_kerja TEXT,
   status_umum TEXT NOT NULL DEFAULT 'waiting_material'
-    CHECK (status_umum IN ('waiting_material','in_production','qc_inspection','delivery','in_transit','closed')),
+    CHECK (status_umum IN ('waiting_engineering','waiting_material','in_production','qc_inspection','delivery','in_transit','closed')),
+  tanggal_deadline TEXT,
   created_by TEXT NOT NULL REFERENCES users(id),
   created_at TEXT NOT NULL DEFAULT (datetime('now')), updated_at TEXT NOT NULL DEFAULT (datetime('now')), deleted_at TEXT
 );

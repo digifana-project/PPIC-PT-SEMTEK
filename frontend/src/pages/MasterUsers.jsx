@@ -134,8 +134,6 @@ export const MasterUsers = () => {
       owner: { label: 'Owner / Direksi', variant: 'purple' },
       admin_produksi: { label: 'Admin Produksi & Sistem', variant: 'success' },
       engineering: { label: 'Engineering', variant: 'warning' },
-      supervisor: { label: 'Supervisor', variant: 'primary' },
-      qc: { label: 'Quality Control', variant: 'danger' },
       operator: { label: 'Operator', variant: 'default' },
     };
     const r = map[role] || { label: role, variant: 'default' };
@@ -295,7 +293,7 @@ export const MasterUsers = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-heading mb-1.5">
-                Peran (6 Role Pilihan)
+                Peran (4 Role)
               </label>
               <select
                 value={formData.role}
@@ -303,11 +301,9 @@ export const MasterUsers = () => {
                 className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none font-medium"
               >
                 <option value="owner">1. Owner / Direksi (Executive Dashboard)</option>
-                <option value="admin_produksi">2. Admin Produksi & Sistem (Material, SPK & Master Data)</option>
-                <option value="engineering">3. Engineering (Input SPK & Routing)</option>
-                <option value="supervisor">4. Supervisor (Monitor & Prioritas)</option>
-                <option value="qc">5. Quality Control (Inspeksi OK/NG)</option>
-                <option value="operator">6. Operator Produksi (Start/Finish Mesin)</option>
+                <option value="admin_produksi">2. Admin Produksi (Input SPK & Tenggat)</option>
+                <option value="engineering">3. Engineering (Routing, Desain & Material)</option>
+                <option value="operator">4. Operator (Start/Finish Pekerjaan)</option>
               </select>
             </div>
 

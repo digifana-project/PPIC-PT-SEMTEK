@@ -150,7 +150,7 @@ export const SpkCompleted = () => {
         </div>
       </div>
 
-      {/* Summary KPI Cards */}
+      {/* Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="p-4 border-l-4 border-l-emerald-500 space-y-1">
           <div className="text-xs font-semibold text-slate-400 font-heading uppercase tracking-wider">

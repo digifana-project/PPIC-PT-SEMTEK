@@ -6,10 +6,7 @@ const ROLE_TITLES = {
   owner: 'Owner',
   admin_produksi: 'Admin Produksi',
   engineering: 'Engineering',
-  supervisor: 'Supervisor',
-  qc: 'Quality Control',
   operator: 'Operator',
-  admin_system: 'Admin System',
 };
 const getRoleTitle = (role) =>
   ROLE_TITLES[role] || (role ? role.replace(/_/g, ' ') : 'User');

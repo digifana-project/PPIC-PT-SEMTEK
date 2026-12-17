@@ -53,13 +53,12 @@ Sistem mencakup:
 | Role | Hak Akses |
 |---|---|
 | **Marketing** | Tidak login ke sistem (SPK dibuat manual/fisik, di luar sistem) |
-| **Engineering** | Registrasi SPK, pilih Customer, tentukan Prioritas, tentukan Routing Produksi, catatan Engineering |
-| **Admin Produksi** | Input Material Datang, update Material Ready, generate Surat Jalan, Close SPK, monitoring seluruh SPK |
-| **Operator** | Melihat antrean kerja **departemennya saja**, START/FINISH pekerjaan, catatan kendala |
-| **QC** | Pemeriksaan hasil, Approve/Rework, tentukan proses tujuan rework |
-| **Supervisor** | Monitoring seluruh proses produksi, atur prioritas Work Queue, lihat dashboard per departemen |
-| **Owner / Management** | Dashboard real-time, laporan, tidak bisa edit data transaksi |
-| **Admin System** | Kelola Master Data (User, Proses, Vendor, Customer, Mesin), kelola hak akses |
+| **Engineering** | Terima SPK dari Admin Produksi, proses desain (gambar kerja), tentukan jenis material, cek material (kosong = pesan material), tentukan Routing Produksi, inspeksi QC (OK/NG + rework) |
+| **Admin Produksi** | Input SPK + tenggat waktu (`tanggal_deadline`), monitoring seluruh SPK, atur prioritas Work Queue, kelola Master Data (User, Proses, Vendor, Customer, Karyawan), modul Subcont & Delivery (Surat Jalan), Close SPK |
+| **Operator** | Melihat antrean kerja **departemennya saja**, START/FINISH pekerjaan, catatan kendala, laporkan tahap berikutnya |
+| **Owner / Management** | Dashboard real-time, laporan, memantau alur pekerjaan, tidak bisa edit data transaksi |
+
+> Catatan revisi 2026-12-17: role dipangkas jadi 4 (supervisor, qc, admin_system dihapus). Fungsi QC → Engineering. Fungsi supervisor (monitor + prioritas) → Admin Produksi/Owner. Fungsi admin_system → Admin Produksi/Owner.
 
 **Aturan kunci:** setiap role hanya melihat dan mengelola data sesuai tanggung jawabnya — Operator Laser Cutting tidak melihat antrean Bending, dan seterusnya.
 
@@ -221,10 +220,10 @@ Tujuan: insight untuk pengambilan keputusan.
 Marketing membuat SPK fisik → diserahkan ke Engineering.
 
 **STEP 2 — Engineering**
-Input: Nomor SPK, Customer, Prioritas, Catatan, pilih Routing Produksi.
-Output: Status → `Waiting Material`.
+Input: terima SPK dari Admin Produksi (status `waiting_engineering`), pilih Routing Produksi, isi desain (gambar kerja) + jenis material.
+Output: Status → `Waiting Material` (+ `material_log waiting`).
 
-**STEP 3 — Admin Produksi (Material)**
+**STEP 3 — Engineering (Material)**
 Cek kelengkapan material → jika lengkap: Status → `Material Ready` → masuk Work Queue proses pertama. Jika belum: tetap `Waiting Material`.
 
 **STEP 4 — Work Queue**

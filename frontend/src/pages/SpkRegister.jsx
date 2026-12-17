@@ -1,12 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FileSignature, Plus, ArrowUp, ArrowDown, Trash2, CheckCircle2, AlertCircle, Save, Truck, Search, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
+import { useAuthStore } from '../store/useAuthStore';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 import { Badge } from '../components/ui/Badge';
 
 export const SpkRegister = () => {
+  const { user } = useAuthStore();
+  const isEngineering = user?.role === 'engineering';
+  const [waitingList, setWaitingList] = useState([]);
+  const [selectedWaitingId, setSelectedWaitingId] = useState('');
+  const [jenisMaterial, setJenisMaterial] = useState('');
+  const [gambarKerja, setGambarKerja] = useState('');
   const [loading, setLoading] = useState(true);
   
   // Data State
@@ -46,6 +53,12 @@ export const SpkRegister = () => {
   }, []);
 
   useEffect(() => {
+    if (isEngineering) {
+      apiRequest('/spk').then((list) => {
+        const all = Array.isArray(list) ? list : (list?.data || []);
+        setWaitingList(all.filter((s) => s.status_umum === 'waiting_engineering'));
+      }).catch(() => {});
+    }
     const fetchData = async () => {
       try {
         setLoading(true);
@@ -125,40 +138,53 @@ export const SpkRegister = () => {
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (!formData.nomor_spk || !formData.customer_id) {
-      setErrorMsg('Nomor SPK dan Customer wajib diisi.');
-      return;
-    }
-    if (routing.length === 0) {
-      setErrorMsg('Routing proses tidak boleh kosong. Tambahkan minimal 1 proses.');
-      return;
-    }
-
-    const missingKaryawanIdx = routing.findIndex(r => r.tipe === 'internal' && (!r.karyawan_ids || r.karyawan_ids.length === 0));
-    if (missingKaryawanIdx !== -1) {
-      setValidationFailed(true);
-      setErrorMsg(`Karyawan untuk proses "${routing[missingKaryawanIdx].nama_proses}" (urutan ${missingKaryawanIdx + 1}) belum dipilih. Penugasan minimal 1 karyawan wajib untuk alur internal!`);
-      return;
+    if (isEngineering) {
+      if (!selectedWaitingId) {
+        setErrorMsg('Pilih SPK yang menunggu routing Engineering dulu.');
+        return;
+      }
+      if (routing.length === 0) {
+        setErrorMsg('Routing proses tidak boleh kosong. Tambahkan minimal 1 proses.');
+        return;
+      }
+      const missingKaryawanIdx = routing.findIndex(r => r.tipe === 'internal' && (!r.karyawan_ids || r.karyawan_ids.length === 0));
+      if (missingKaryawanIdx !== -1) {
+        setValidationFailed(true);
+        setErrorMsg(`Karyawan untuk proses "${routing[missingKaryawanIdx].nama_proses}" (urutan ${missingKaryawanIdx + 1}) belum dipilih. Penugasan minimal 1 karyawan wajib untuk alur internal!`);
+        return;
+      }
+    } else {
+      if (!formData.nomor_spk || !formData.customer_id) {
+        setErrorMsg('Nomor SPK dan Customer wajib diisi.');
+        return;
+      }
     }
 
     try {
       setSubmitting(true);
-      const payload = {
-        ...formData,
-        customer_id: parseInt(formData.customer_id),
-        prioritas_id: formData.prioritas_id ? parseInt(formData.prioritas_id) : null,
-        routing: routing.map(r => ({
-          proses_id: r.id,
-          karyawan_ids: r.karyawan_ids || []
-        }))
-      };
-
-      await apiRequest('/spk', {
-        method: 'POST',
-        body: payload
-      });
-
-      setSuccessMsg(`SPK ${formData.nomor_spk} berhasil didaftarkan pada ${new Date().toLocaleString('id-ID')} dan masuk ke antrean Material.${formData.tanggal_deadline ? ` Deadline: ${new Date(formData.tanggal_deadline).toLocaleDateString('id-ID')}.` : ''}`);
+      if (isEngineering) {
+        await apiRequest(`/spk/${selectedWaitingId}/routing`, {
+          method: 'PUT',
+          body: {
+            routing: routing.map(r => ({ proses_id: r.id, karyawan_ids: r.karyawan_ids || [] })),
+            jenis_material: jenisMaterial || null,
+            gambar_kerja: gambarKerja || null,
+          }
+        });
+        setSuccessMsg('Routing, desain, dan jenis material tersimpan. SPK masuk antrean material Engineering.');
+        setSelectedWaitingId('');
+        setJenisMaterial('');
+        setGambarKerja('');
+        setWaitingList((prev) => prev.filter((s) => String(s.id) !== String(selectedWaitingId)));
+      } else {
+        const payload = {
+          ...formData,
+          customer_id: parseInt(formData.customer_id),
+          prioritas_id: formData.prioritas_id ? parseInt(formData.prioritas_id) : null,
+        };
+        await apiRequest('/spk', { method: 'POST', body: payload });
+        setSuccessMsg(`SPK ${formData.nomor_spk} berhasil didaftarkan dan menunggu routing Engineering.${formData.tanggal_deadline ? ` Tenggat: ${new Date(formData.tanggal_deadline).toLocaleDateString('id-ID')}.` : ''}`);
+      }
       
       // Reset form
       setFormData({
@@ -193,10 +219,10 @@ export const SpkRegister = () => {
         <div>
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
             <FileSignature className="h-7 w-7 text-brand-600" />
-            <span>Registrasi SPK & Routing</span>
+            <span>{isEngineering ? 'Routing SPK (Engineering)' : 'Input SPK Baru'}</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Input Surat Perintah Kerja baru dan tentukan urutan proses pabrikasi (Dynamic Routing).
+            {isEngineering ? 'Pilih SPK yang menunggu, tentukan alur kerja, desain (gambar kerja), dan jenis material.' : 'Input SPK dan tenggat waktu. Pemilihan alur kerja dilakukan Engineering.'}
           </p>
         </div>
       </div>
@@ -380,7 +406,8 @@ export const SpkRegister = () => {
           </Card>
         </div>
 
-        {/* Kolom Kanan: Routing Builder */}
+        {/* Kolom Kanan: Routing Builder (Engineering saja) */}
+        {isEngineering && (
         <div className="lg:col-span-2 space-y-6">
           <Card className="p-5">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
@@ -388,6 +415,18 @@ export const SpkRegister = () => {
                 Builder Routing Proses (Alur Kerja)
               </h2>
               <Badge variant="primary">{routing.length} Proses Terpilih</Badge>
+            </div>
+
+            <div className="space-y-3 mb-4">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-heading">SPK Menunggu Routing Engineering *</label>
+              <select value={selectedWaitingId} onChange={(e) => setSelectedWaitingId(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                <option value="">-- Pilih SPK --</option>
+                {waitingList.map((s) => (
+                  <option key={s.id} value={s.id}>{s.nomor_spk} - {s.nama_customer || ''}</option>
+                ))}
+              </select>
+              <Input label="Jenis Material" placeholder="Contoh: Plat SPHC 3mm, SS304, dll." value={jenisMaterial} onChange={(e) => setJenisMaterial(e.target.value)} />
+              <Input label="Gambar Kerja (tautan / nama file)" placeholder="Contoh: https://... atau nama file PDF/DWG" value={gambarKerja} onChange={(e) => setGambarKerja(e.target.value)} />
             </div>
 
             <div className="flex gap-3 mb-6">
@@ -560,6 +599,7 @@ export const SpkRegister = () => {
             </div>
           </Card>
         </div>
+        )}
       </form>
     </div>
   );

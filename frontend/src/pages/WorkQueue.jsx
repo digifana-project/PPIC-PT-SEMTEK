@@ -32,6 +32,7 @@ export const WorkQueue = () => {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [deptFilter, setDeptFilter] = useState('all');
+  const [prosesList, setProsesList] = useState([]); // Fase 3: daftar proses dinamis dari /proses
   
   // Modal State for Finish
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
@@ -39,7 +40,7 @@ export const WorkQueue = () => {
   const [catatan, setCatatan] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  // Modal State for Supervisor Priority Change
+  // Modal State for Priority Change (admin_produksi/owner)
   const [isPriorityModalOpen, setIsPriorityModalOpen] = useState(false);
   const [taskForPriority, setTaskForPriority] = useState(null);
   const [selectedPriorityId, setSelectedPriorityId] = useState(3);
@@ -56,7 +57,7 @@ export const WorkQueue = () => {
   const [keteranganStart, setKeteranganStart] = useState('');
   const [selectedKaryawanIds, setSelectedKaryawanIds] = useState([]);
 
-  const isSupervisorOrAdmin = user?.role === 'supervisor' || user?.role === 'admin_produksi' || user?.role === 'owner';
+  const isSupervisorOrAdmin = user?.role === 'admin_produksi' || user?.role === 'owner';
 
   const loadQueue = async () => {
     try {
@@ -71,6 +72,7 @@ export const WorkQueue = () => {
   };
 
   useEffect(() => {
+    apiRequest('/proses').then((r) => setProsesList(r?.data || [])).catch(() => {});
     loadQueue();
     // Auto refresh every 30 seconds for live factory floor
     const interval = setInterval(loadQueue, 30000);
@@ -80,7 +82,7 @@ export const WorkQueue = () => {
   const handleOpenStart = (task) => {
     setTaskForStart(task);
     setKeteranganStart(task.catatan || '');
-    // Karyawan tidak dicentang otomatis - wajib dicentang manual oleh operator/supervisor
+    // Karyawan tidak dicentang otomatis - wajib dicentang manual oleh operator
     setSelectedKaryawanIds([]);
     setIsStartModalOpen(true);
   };
@@ -291,10 +293,9 @@ export const WorkQueue = () => {
               className="w-full pl-9 pr-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none text-slate-700 dark:text-slate-300 font-medium"
             >
               <option value="all">Semua Stasiun / Departemen</option>
-              <option value="laser">Laser Cutting</option>
-              <option value="bending">Bending & Forming</option>
-              <option value="welding">Welding & Fabrikasi</option>
-              <option value="powder">Powder Coating (Subcont)</option>
+              {prosesList.map((pr) => (
+                <option key={pr.id} value={pr.nama_proses}>{pr.nama_proses}</option>
+              ))}
             </select>
           </div>
         </div>
