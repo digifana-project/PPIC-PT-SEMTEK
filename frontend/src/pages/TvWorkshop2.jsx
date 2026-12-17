@@ -181,7 +181,7 @@ export const TvWorkshop2 = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-white">
-                SEMTEK <span className="text-brand-400">ProTrack</span>
+                Sinergi Metal Teknik <span className="text-brand-400">ProTrack</span>
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-brand-500/20 border border-brand-500/40 text-brand-300 text-xs font-bold font-heading uppercase tracking-wider">
                 TV Workshop Live

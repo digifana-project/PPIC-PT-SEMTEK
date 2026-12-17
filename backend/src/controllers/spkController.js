@@ -74,7 +74,7 @@ exports.getAllSpk = async (req, res) => {
       LEFT JOIN prioritas p ON s.prioritas_id = p.id
       JOIN users u ON s.created_by = u.id
       WHERE s.deleted_at IS NULL
-      ORDER BY p.level ASC NULLS LAST, s.tanggal_input ASC
+      ORDER BY p.level ASC NULLS LAST, s.tanggal_input DESC
     `);
     res.json(rows);
   } catch (error) {

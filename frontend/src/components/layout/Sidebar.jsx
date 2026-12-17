@@ -9,6 +9,7 @@ import {
   PackageSearch,
   PlaySquare,
   ClipboardCheck,
+  ClipboardList,
   Truck,
   Users,
   Layers,
@@ -104,6 +105,12 @@ export const Sidebar = ({ isOpen, onClose }) => {
           path: '/work-queue',
           icon: PlaySquare,
           roles: ['operator', 'admin_produksi', 'engineering'],
+        },
+        {
+          name: 'Monitoring Operator (Hari Ini)',
+          path: '/monitoring-operator',
+          icon: ClipboardList,
+          roles: ['owner', 'admin_produksi', 'engineering'],
         },
         {
           name: 'Modul Subcont (Vendor)',
@@ -254,7 +261,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
       {/* Pinned Footer */}
       <div className="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 p-3.5 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between">
         <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-          PT Semtek Duta Perdana &copy; 2026
+          PT Sinergi Metal Teknik &copy; 2026
         </p>
         <button
           onClick={onClose}

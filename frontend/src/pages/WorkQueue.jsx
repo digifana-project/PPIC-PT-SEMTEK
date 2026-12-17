@@ -55,7 +55,6 @@ export const WorkQueue = () => {
   const [isStartModalOpen, setIsStartModalOpen] = useState(false);
   const [taskForStart, setTaskForStart] = useState(null);
   const [keteranganStart, setKeteranganStart] = useState('');
-  const [selectedKaryawanIds, setSelectedKaryawanIds] = useState([]);
 
   const isSupervisorOrAdmin = user?.role === 'admin_produksi' || user?.role === 'owner';
 
@@ -82,27 +81,13 @@ export const WorkQueue = () => {
   const handleOpenStart = (task) => {
     setTaskForStart(task);
     setKeteranganStart(task.catatan || '');
-    // Karyawan tidak dicentang otomatis - wajib dicentang manual oleh operator
-    setSelectedKaryawanIds([]);
     setIsStartModalOpen(true);
-  };
-
-  const toggleKaryawanSelect = (kid) => {
-    if (selectedKaryawanIds.includes(kid)) {
-      setSelectedKaryawanIds(selectedKaryawanIds.filter(id => id !== kid));
-    } else {
-      setSelectedKaryawanIds([...selectedKaryawanIds, kid]);
-    }
   };
 
   const handleStartSubmit = async () => {
     if (!taskForStart) return;
     if (!keteranganStart.trim()) {
       alert('Keterangan apa yang sedang dikerjakan wajib diisi!');
-      return;
-    }
-    if (taskForStart.assigned_karyawan && taskForStart.assigned_karyawan.length > 0 && selectedKaryawanIds.length === 0) {
-      alert('Pilih minimal 1 karyawan yang mengerjakan sesi ini!');
       return;
     }
     try {
@@ -113,7 +98,7 @@ export const WorkQueue = () => {
           spk_id: taskForStart.spk_id, 
           proses_id: taskForStart.proses_id,
           catatan: keteranganStart.trim(),
-          karyawan_ids: selectedKaryawanIds
+          karyawan_ids: []
         }
       });
       setIsStartModalOpen(false);
@@ -469,74 +454,6 @@ export const WorkQueue = () => {
             </div>
           </div>
 
-          {/* Seleksi Karyawan (Dari Penugasan PPIC) */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 font-heading">
-                Pilih Karyawan yang Mengerjakan Sesi Ini: <span className="text-rose-500">*</span>
-              </label>
-              {selectedKaryawanIds.length === 0 ? (
-                <span className="text-[11px] font-semibold text-rose-500 bg-rose-50 dark:bg-rose-950/40 px-2 py-0.5 rounded border border-rose-500/20 animate-pulse">
-                  Wajib centang minimal 1
-                </span>
-              ) : (
-                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20">
-                  {selectedKaryawanIds.length} Karyawan Terpilih
-                </span>
-              )}
-            </div>
-
-            {(!taskForStart?.assigned_karyawan || taskForStart.assigned_karyawan.length === 0) ? (
-              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 text-xs text-amber-700 dark:text-amber-400">
-                Belum ada penugasan spesifik dari PPIC untuk proses ini.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {taskForStart.assigned_karyawan.map(k => {
-                  const isSelected = selectedKaryawanIds.includes(k.id);
-                  return (
-                    <button
-                      key={k.id}
-                      type="button"
-                      onClick={() => toggleKaryawanSelect(k.id)}
-                      className={`p-2.5 rounded-xl border text-left flex items-center justify-between transition-all ${
-                        isSelected 
-                          ? 'border-brand-500 bg-brand-50/70 dark:bg-brand-950/40 ring-2 ring-brand-500/30 shadow-sm'
-                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`h-7 w-7 rounded-lg flex items-center justify-center text-xs font-bold font-mono shrink-0 ${
-                          isSelected ? 'bg-brand-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'
-                        }`}>
-                          {k.nama.charAt(0)}
-                        </div>
-                        <div className="truncate">
-                          <div className="text-xs font-bold text-slate-900 dark:text-white truncate font-heading">
-                            {k.nama}
-                          </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
-                            {k.nomor_induk}
-                          </div>
-                        </div>
-                      </div>
-                      <div className={`h-4 w-4 rounded flex items-center justify-center text-xs border shrink-0 ml-2 ${
-                        isSelected 
-                          ? 'bg-brand-500 border-brand-500 text-white' 
-                          : 'border-slate-300 dark:border-slate-700'
-                      }`}>
-                        {isSelected && <Check className="h-3 w-3 stroke-[3]" />}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-            <p className="text-[11px] text-slate-400">
-              Centang manual siapa yang aktif memproses sesi ini. Tombol Start/Lanjutkan baru dapat ditekan jika minimal 1 karyawan telah dicentang.
-            </p>
-          </div>
-
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-heading mb-1.5">
               Sedang Mengerjakan Apa? (Wajib Diisi) <span className="text-rose-500">*</span>
@@ -561,10 +478,7 @@ export const WorkQueue = () => {
             <Button 
               onClick={handleStartSubmit} 
               loading={submitting} 
-              disabled={
-                !keteranganStart.trim() || 
-                selectedKaryawanIds.length === 0
-              }
+              disabled={!keteranganStart.trim()}
               className="bg-brand-600 hover:bg-brand-700 text-white"
             >
               {taskForStart?.activity_status === 'pending' ? 'Lanjutkan Pengerjaan' : 'Mulai Pengerjaan'}

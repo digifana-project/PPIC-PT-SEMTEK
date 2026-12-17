@@ -22,6 +22,7 @@ import { SpkTracking } from './pages/SpkTracking';
 import { TvWorkshop } from './pages/TvWorkshop';
 import { TvWorkshop2 } from './pages/TvWorkshop2';
 import { SpkCompleted } from './pages/SpkCompleted';
+import { MonitoringOperator } from './pages/MonitoringOperator';
 
 // Protected Route Component
 const ProtectedRoute = ({ children }) => {
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="qc" element={<QcModul />} />
           <Route path="delivery" element={<DeliveryModul />} />
           <Route path="spk-completed" element={<SpkCompleted />} />
+          <Route path="monitoring-operator" element={<MonitoringOperator />} />
           {/* Catch-all redirect to Dashboard */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

@@ -86,7 +86,7 @@ export const Dashboard = () => {
       case 'owner':
         return {
           title: 'Selamat Datang, Owner! 👑',
-          subtitle: 'Executive Control Tower & Pemantauan Performa Produksi PT Semtek Duta Perdana.',
+          subtitle: 'Executive Control Tower & Pemantauan Performa Produksi PT Sinergi Metal Teknik.',
           badge: 'Executive Dashboard (Owner)',
         };
       case 'engineering':
