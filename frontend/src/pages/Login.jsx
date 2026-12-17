@@ -69,7 +69,7 @@ export const Login = () => {
               <Activity className="h-8 w-8 text-white" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold font-heading tracking-tight text-slate-900 dark:text-white">
-              Sinergi Metal Teknik <span className="text-brand-400">ProTrack</span>
+              Sinergi Metal Teknik
             </h1>
             <p className="text-xs sm:text-sm text-slate-400">
               Manufacturing Execution System (MES)

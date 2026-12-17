@@ -1,7 +1,8 @@
 -- ============================================================================
--- SEMTEK ProTrack — PEMBERSIH DATA DEMO (jalankan di Supabase SQL Editor)
--- Menghapus HANYA data berprefix DEMO- yang dibuat 01-seed-demo.sql.
--- Data produksi (seed master + user demo login) TIDAK disentuh.
+-- Sinergi Metal Teknik — PEMBERSIH DATA DEMO LAMA (jalankan di Supabase SQL Editor)
+-- Menghapus HANYA data berprefix DEMO- yang dibuat 01-seed-demo.sql lama.
+-- Master (proses/departemen/prioritas) dan user TIDAK disentuh.
+-- Setelah ini jalankan 01-seed-demo.sql baru (skema role 4, SPK dua tahap).
 -- ============================================================================
 
 DO $$
@@ -16,7 +17,9 @@ BEGIN
     DELETE FROM subcont_log WHERE spk_id = ANY(v_spk_ids);
     -- activity_log append-only: matikan trigger hanya untuk pembersihan ini.
     EXECUTE 'ALTER TABLE activity_log DISABLE TRIGGER trg_prevent_activity_log_delete';
+    EXECUTE 'ALTER TABLE activity_log DISABLE TRIGGER trg_prevent_activity_log_update';
     DELETE FROM activity_log WHERE spk_id = ANY(v_spk_ids);
+    EXECUTE 'ALTER TABLE activity_log ENABLE TRIGGER trg_prevent_activity_log_update';
     EXECUTE 'ALTER TABLE activity_log ENABLE TRIGGER trg_prevent_activity_log_delete';
     DELETE FROM material_log WHERE spk_id = ANY(v_spk_ids);
     DELETE FROM spk WHERE id = ANY(v_spk_ids);
@@ -30,5 +33,5 @@ BEGIN
   DELETE FROM vendors_subcont WHERE kode LIKE 'DEMO-VND-%';
   DELETE FROM customers WHERE kode LIKE 'DEMO-CUST-%';
 
-  RAISE NOTICE 'Pembersihan data demo selesai.';
+  RAISE NOTICE 'Pembersihan data demo lama selesai.';
 END $$;

@@ -47,7 +47,7 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
-    system: 'SEMTEK ProTrack API',
+    system: 'Sinergi Metal Teknik API',
     version: '1.0.0',
     timestamp: new Date().toISOString(),
   });
@@ -95,7 +95,7 @@ app.use((req, res) => {
 // Start Server
 app.listen(PORT, () => {
   console.log(`=========================================`);
-  console.log(`🚀 SEMTEK ProTrack Backend Server Active`);
+  console.log(`🚀 Sinergi Metal Teknik Backend Server Active`);
   console.log(`📡 URL: http://localhost:${PORT}`);
   console.log(`=========================================`);
 });

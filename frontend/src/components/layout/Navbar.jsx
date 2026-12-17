@@ -32,7 +32,7 @@ export const Navbar = ({ sidebarOpen, onToggleSidebar }) => {
           </div>
           <div>
             <span className="font-heading font-extrabold text-base tracking-tight text-slate-900 dark:text-white block sm:inline">
-              Sinergi Metal Teknik <span className="text-brand-500">ProTrack</span>
+              Sinergi Metal Teknik
             </span>
             <span className="hidden sm:inline-block ml-2 text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
               MES v1.0
