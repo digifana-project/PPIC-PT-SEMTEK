@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   ArrowUpRight,
   Shield,
-  FileSignature,
   PackageSearch,
   ClipboardCheck,
   Truck,
@@ -252,40 +251,20 @@ export const Dashboard = () => {
           <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800 text-slate-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-lg">
             <div>
               <h2 className="text-xl font-bold font-heading text-white mb-1">
-                Registrasi & Desain Routing SPK
+                Desain & Material Engineering
               </h2>
               <p className="text-sm text-slate-400 max-w-xl">
-                Sebagai Engineering, Anda bertanggung jawab mendaftarkan Surat Perintah Kerja baru dan menentukan alur proses manufaktur (Dynamic Routing) untuk tiap produk.
+                Sebagai Engineering, Anda menerima SPK dari Admin Produksi, mengerjakan desain, lalu memeriksa material per proses sampai ready.
               </p>
             </div>
-            <Link to="/spk-register">
-              <Button size="lg" className="shadow-glow-sm">
-                <FileSignature className="h-5 w-5" />
-                <span>+ Buat SPK & Rute Baru</span>
-              </Button>
-            </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link to="/spk-register">
-              <Card hoverEffect className="p-5 space-y-2 border-l-4 border-l-brand-500">
-                <FilePlus className="h-6 w-6 text-brand-500" />
-                <h3 className="font-bold text-slate-900 dark:text-white font-heading">Input SPK Baru</h3>
-                <p className="text-xs text-slate-500">Daftarkan SPK customer dan susun urutan pengerjaan.</p>
-              </Card>
-            </Link>
             <Link to="/spk-tracking">
               <Card hoverEffect className="p-5 space-y-2 border-l-4 border-l-brand-500">
                 <Clock className="h-6 w-6 text-brand-500" />
                 <h3 className="font-bold text-slate-900 dark:text-white font-heading">Pelacakan & Timeline SPK</h3>
                 <p className="text-xs text-slate-500">Pantau progres stasiun manufaktur yang dilalui.</p>
-              </Card>
-            </Link>
-            <Link to="/master/proses">
-              <Card hoverEffect className="p-5 space-y-2">
-                <Layers className="h-6 w-6 text-brand-500" />
-                <h3 className="font-bold text-slate-900 dark:text-white font-heading">Kelola Master Proses</h3>
-                <p className="text-xs text-slate-500">Tambah proses internal atau subcont vendor luar.</p>
               </Card>
             </Link>
           </div>

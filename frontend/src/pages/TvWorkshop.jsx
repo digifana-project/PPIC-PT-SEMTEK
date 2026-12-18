@@ -192,7 +192,7 @@ export const TvWorkshop = () => {
                       )}
                     </div>
                     <div className="text-slate-400 truncate">{t.nama_customer}</div>
-                    {t.catatan && <div className="text-xs font-medium text-brand-300 truncate bg-brand-950/50 px-2 py-0.5 rounded border border-brand-800/40">â–¶ {t.catatan}</div>}
+                    {t.catatan && <div className="text-xs font-medium text-brand-300 truncate bg-brand-950/50 px-2 py-0.5 rounded border border-brand-800/40">▶ {t.catatan}</div>}
                     <div className="text-xs text-slate-500 font-mono flex items-center gap-1"><Clock className="h-3 w-3" /><span>Masuk: {new Date(t.status_waktu).toLocaleTimeString('id-ID')}</span></div>
                   </div>
                 ))

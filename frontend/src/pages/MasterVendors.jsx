@@ -32,7 +32,8 @@ export const MasterVendors = () => {
     try {
       setLoading(true);
       const res = await apiRequest('/vendors');
-      setVendors(res.data || []);
+      // Vendor API balas array polos, bukan {data}. Terima dua bentuk.
+      setVendors(Array.isArray(res) ? res : (res.data || []));
     } catch (err) {
       console.error('Error fetching vendors:', err);
     } finally {

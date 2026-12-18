@@ -315,7 +315,7 @@ export const SpkRegister = () => {
                         </div>
                         {selectedCustomer.pic && (
                           <div className="text-xs text-slate-500 truncate">
-                            PIC: {selectedCustomer.pic} {selectedCustomer.telepon ? `â€¢ ${selectedCustomer.telepon}` : ''}
+                            PIC: {selectedCustomer.pic} {selectedCustomer.telepon ? `• ${selectedCustomer.telepon}` : ''}
                           </div>
                         )}
                       </div>
@@ -379,7 +379,7 @@ export const SpkRegister = () => {
                                 </div>
                                 {c.pic && (
                                   <div className="text-xs text-slate-400 mt-0.5 truncate">
-                                    PIC: {c.pic} {c.telepon ? `â€¢ ${c.telepon}` : ''}
+                                    PIC: {c.pic} {c.telepon ? `• ${c.telepon}` : ''}
                                   </div>
                                 )}
                               </div>

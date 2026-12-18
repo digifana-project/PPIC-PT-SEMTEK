@@ -9,8 +9,16 @@ exports.getKaryawan = async (req, res) => {
       ORDER BY k.nama ASC
     `);
     for (const k of rows) {
-      const p = await db.query('SELECT proses_id FROM karyawan_proses WHERE karyawan_id = $1 ORDER BY proses_id ASC', [k.id]);
+      const p = await db.query(
+        `SELECT kp.proses_id, mp.nama_proses
+         FROM karyawan_proses kp
+         JOIN master_proses mp ON mp.id = kp.proses_id
+         WHERE kp.karyawan_id = $1
+         ORDER BY mp.urutan_default ASC NULLS LAST, mp.nama_proses ASC`,
+        [k.id]
+      );
       k.proses_ids = p.rows.map((r) => r.proses_id);
+      k.proses_details = p.rows.map((r) => r.nama_proses);
     }
     res.json({ success: true, data: rows });
   } catch (err) {

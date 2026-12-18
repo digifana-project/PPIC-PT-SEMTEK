@@ -268,11 +268,12 @@ export const MasterProses = () => {
           <div className="grid grid-cols-2 gap-4">
             <Input
               id="urutanDefault"
-              label="Nomor Urutan Standar"
+              label={modalMode === 'add' ? 'Nomor Urutan (Otomatis)' : 'Nomor Urutan Standar'}
               type="number"
               min="1"
               value={formData.urutan_default}
               onChange={(e) => setFormData({ ...formData, urutan_default: parseInt(e.target.value, 10) })}
+              disabled={modalMode === 'add'}
               required
             />
 

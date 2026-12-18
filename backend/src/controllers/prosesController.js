@@ -70,6 +70,10 @@ const createProses = async (req, res) => {
   }
 
   try {
+    // Urutan selalu otomatis rapat: kosong dari form -> MAX+1 di DB.
+    // Nilai yang dikirim form tidak dipakai untuk create, cegah bolong dan dobel.
+    const maxRes = await db.query('SELECT COALESCE(MAX(urutan_default), 0) + 1 AS next_urutan FROM master_proses');
+    const nextUrutan = maxRes.rows[0].next_urutan;
     const result = await db.query(
       `INSERT INTO master_proses (id, nama_proses, urutan_default, tipe, status)
        VALUES ($1, $2, $3, $4, $5)
@@ -77,7 +81,7 @@ const createProses = async (req, res) => {
       [
         newId(),
         nama_proses.trim(),
-        urutan_default || null,
+        nextUrutan,
         tipe || 'internal',
         status || 'active',
       ]

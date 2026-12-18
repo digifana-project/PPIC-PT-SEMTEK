@@ -143,7 +143,7 @@ export const MonitoringOperator = () => {
                     )}
                     <div className="text-xs text-slate-400 font-mono">
                       Masuk: {new Date(item.status_waktu || item.created_at).toLocaleTimeString('id-ID')}
-                      {item.nama_karyawan && item.nama_karyawan !== '-' ? ` â€¢ ${item.nama_karyawan}` : ''}
+                      {item.nama_karyawan && item.nama_karyawan !== '-' ? ` • ${item.nama_karyawan}` : ''}
                     </div>
                   </Card>
                 ))}

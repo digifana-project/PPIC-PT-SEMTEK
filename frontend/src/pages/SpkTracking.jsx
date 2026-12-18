@@ -29,6 +29,7 @@ export const SpkTracking = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('urgensi');
 
   const loadData = async () => {
     try {
@@ -58,20 +59,24 @@ export const SpkTracking = () => {
       return matchSearch && matchStatus;
     })
     .sort((a, b) => {
-      // 1. Prioritas paling utama: Urgent (level 1) paling atas, lalu High (2), lalu Normal (3)
-      const prioA = a.prioritas_level || a.prioritas_id || 3;
-      const prioB = b.prioritas_level || b.prioritas_id || 3;
-      if (prioA !== prioB) {
-        return prioA - prioB;
+      const waktu = (s) => (s.tanggal_input ? new Date(s.tanggal_input).getTime() : 0);
+      const byNama = () => {
+        const na = `${a.nomor_spk || ''} ${a.nama_customer || ''}`.toLowerCase();
+        const nb = `${b.nomor_spk || ''} ${b.nama_customer || ''}`.toLowerCase();
+        return na.localeCompare(nb, 'id');
+      };
+      if (sortBy === 'terbaru') return waktu(b) - waktu(a) || byNama();
+      if (sortBy === 'terlama') return waktu(a) - waktu(b) || byNama();
+      if (sortBy === 'deadline') {
+        const da = a.tanggal_deadline ? new Date(a.tanggal_deadline).getTime() : Number.MAX_SAFE_INTEGER;
+        const db2 = b.tanggal_deadline ? new Date(b.tanggal_deadline).getTime() : Number.MAX_SAFE_INTEGER;
+        return da - db2 || (a.prioritas_level || 99) - (b.prioritas_level || 99) || byNama();
       }
-      
-      // 2. Dalam prioritas yang sama: urutkan dari registrasi terlama ke terbaru (FIFO, terlama di atas, terbaru paling bawah)
-      const dateA = a.tanggal_input ? new Date(a.tanggal_input).getTime() : a.id;
-      const dateB = b.tanggal_input ? new Date(b.tanggal_input).getTime() : b.id;
-      if (dateA !== dateB) {
-        return dateA - dateB;
-      }
-      return a.id - b.id;
+      if (sortBy === 'nama') return byNama();
+      const prioA = a.prioritas_level || 99;
+      const prioB = b.prioritas_level || 99;
+      if (prioA !== prioB) return prioA - prioB;
+      return waktu(a) - waktu(b) || byNama();
     });
 
   const getStepStatusVisual = (stepStatus) => {
@@ -139,7 +144,7 @@ export const SpkTracking = () => {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div className="md:col-span-2">
           <Input
             icon={Search}
@@ -165,6 +170,20 @@ export const SpkTracking = () => {
               <option value="closed">Closed / Selesai</option>
             </select>
           </div>
+        </div>
+        <div>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Urutkan SPK"
+            className="w-full px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 outline-none text-slate-700 dark:text-slate-300 font-medium"
+          >
+            <option value="terbaru">Input Terbaru</option>
+            <option value="terlama">Input Terlama</option>
+            <option value="urgensi">Tingkat Urgensi</option>
+            <option value="deadline">Deadline Terdekat</option>
+            <option value="nama">Berdasarkan Nama</option>
+          </select>
         </div>
       </div>
 
