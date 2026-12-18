@@ -49,7 +49,10 @@ exports.setRouting = async (req, res) => {
     await db.withTransaction(async (client) => {
       const spkRes = await client.query('SELECT status_umum FROM spk WHERE id = $1 AND deleted_at IS NULL', [req.params.id]);
       if (!spkRes.rows.length) throw new Error('SPK tidak ditemukan');
-      if (spkRes.rows[0].status_umum !== 'waiting_engineering') throw new Error('SPK sudah tidak menunggu Engineering (routing sudah terisi atau status lain).');
+      const curStatus = spkRes.rows[0].status_umum;
+      // Engineering boleh simpan routing saat menunggu Engineering maupun Material.
+      // Sebelumnya hanya waiting_engineering, jadi desain selesai duluan mengunci routing.
+      if (!['waiting_engineering', 'waiting_material'].includes(curStatus)) throw new Error('SPK sudah tidak menunggu Engineering/Material (routing sudah terkunci atau status lain).');
 
       // Admin Produksi sudah isi alur awal saat create. Ganti total sebelum INSERT baru,
       // hindari UNIQUE (spk_id, urutan_ke) dan routing dobel.
@@ -72,11 +75,22 @@ exports.setRouting = async (req, res) => {
           await client.query('INSERT INTO spk_routing_karyawan (id, routing_id, karyawan_id) VALUES ($1, $2, $3)', [newId(), rRes.rows[0].id, karyawanId]);
         }
       }
-      await client.query(
-        "UPDATE spk SET status_umum = 'waiting_material', jenis_material = $1, gambar_kerja = $2, updated_at = NOW() WHERE id = $3",
-        [jenis_material || null, gambar_kerja || null, req.params.id]
-      );
-      await client.query("INSERT INTO material_log (id, spk_id, status_material) VALUES ($1, $2, 'waiting')", [newId(), req.params.id]);
+      // Transisi status hanya dari waiting_engineering. Sudah waiting_material tetap.
+      if (curStatus === 'waiting_engineering') {
+        await client.query(
+          "UPDATE spk SET status_umum = 'waiting_material', jenis_material = $1, gambar_kerja = $2, updated_at = NOW() WHERE id = $3",
+          [jenis_material || null, gambar_kerja || null, req.params.id]
+        );
+      } else {
+        await client.query(
+          'UPDATE spk SET jenis_material = COALESCE($1, jenis_material), gambar_kerja = COALESCE($2, gambar_kerja), updated_at = NOW() WHERE id = $3',
+          [jenis_material || null, gambar_kerja || null, req.params.id]
+        );
+      }
+      const existingLog = await client.query('SELECT id FROM material_log WHERE spk_id = $1 ORDER BY created_at DESC LIMIT 1', [req.params.id]);
+      if (!existingLog.rows.length) {
+        await client.query("INSERT INTO material_log (id, spk_id, status_material) VALUES ($1, $2, 'waiting')", [newId(), req.params.id]);
+      }
     });
     res.json({ success: true, message: 'Routing tersimpan, SPK masuk antrean material Engineering' });
   } catch (error) {
@@ -92,39 +106,39 @@ exports.setDesain = async (req, res) => {
     return res.status(400).json({ success: false, message: 'status_desain harus proses atau selesai.' });
   }
   try {
-    const cur = await db.query('SELECT status_desain FROM spk WHERE id = $1 AND deleted_at IS NULL', [req.params.id]);
-    if (!cur.rows.length) return res.status(404).json({ success: false, message: 'SPK tidak ditemukan' });
-    const now = cur.rows[0].status_desain || 'belum';
-    if (status_desain === 'proses' && now !== 'belum') {
-      return res.status(400).json({ success: false, message: 'SPK ini sudah melewati tahap mulai desain.' });
-    }
-    if (status_desain === 'selesai' && now === 'selesai') {
-      return res.status(400).json({ success: false, message: 'Desain SPK ini sudah selesai.' });
-    }
-    if (status_desain === 'selesai') {
-      const routed = await db.query('SELECT COUNT(*)::int AS n FROM spk_routing WHERE spk_id = $1', [req.params.id]);
-      if (!routed.rows[0].n) {
-        return res.status(400).json({ success: false, message: 'SPK belum punya alur kerja. Simpan routing Engineering dulu sebelum desain selesai.' });
+    await db.withTransaction(async (client) => {
+      const cur = await client.query('SELECT status_desain, status_umum FROM spk WHERE id = $1 AND deleted_at IS NULL', [req.params.id]);
+      if (!cur.rows.length) throw new Error('SPK tidak ditemukan');
+      const now = cur.rows[0].status_desain || 'belum';
+      if (status_desain === 'proses' && now !== 'belum') {
+        throw new Error('SPK ini sudah melewati tahap mulai desain.');
       }
-    }
-    await db.query(
-      'UPDATE spk SET status_desain = $1, catatan_desain = COALESCE($2, catatan_desain), updated_at = NOW() WHERE id = $3',
-      [status_desain, catatan_desain || null, req.params.id]
-    );
-    if (status_desain === 'selesai') {
-      const st = await db.query('SELECT status_umum FROM spk WHERE id = $1', [req.params.id]);
-      if (st.rows[0]?.status_umum === 'waiting_engineering') {
-        await db.query("UPDATE spk SET status_umum = 'waiting_material', updated_at = NOW() WHERE id = $1", [req.params.id]);
-        const log = await db.query('SELECT id FROM material_log WHERE spk_id = $1 ORDER BY created_at DESC LIMIT 1', [req.params.id]);
-        if (!log.rows.length) {
-          await db.query("INSERT INTO material_log (id, spk_id, status_material) VALUES ($1, $2, 'waiting')", [newId(), req.params.id]);
+      if (status_desain === 'selesai' && now === 'selesai') {
+        throw new Error('Desain SPK ini sudah selesai.');
+      }
+      if (status_desain === 'selesai') {
+        const routed = await client.query('SELECT COUNT(*)::int AS n FROM spk_routing WHERE spk_id = $1', [req.params.id]);
+        if (!routed.rows[0].n) {
+          throw new Error('SPK belum punya alur kerja. Simpan routing Engineering dulu sebelum desain selesai.');
         }
       }
-    }
+      await client.query(
+        'UPDATE spk SET status_desain = $1, catatan_desain = COALESCE($2, catatan_desain), updated_at = NOW() WHERE id = $3',
+        [status_desain, catatan_desain || null, req.params.id]
+      );
+      if (status_desain === 'selesai' && cur.rows[0].status_umum === 'waiting_engineering') {
+        await client.query("UPDATE spk SET status_umum = 'waiting_material', updated_at = NOW() WHERE id = $1", [req.params.id]);
+        const log = await client.query('SELECT id FROM material_log WHERE spk_id = $1 ORDER BY created_at DESC LIMIT 1', [req.params.id]);
+        if (!log.rows.length) {
+          await client.query("INSERT INTO material_log (id, spk_id, status_material) VALUES ($1, $2, 'waiting')", [newId(), req.params.id]);
+        }
+      }
+    });
     res.json({ success: true, message: status_desain === 'proses' ? 'Proses desain dimulai' : 'Desain selesai', data: { status_desain } });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: 'Server Error' });
+    if (error.message === 'SPK tidak ditemukan') return res.status(404).json({ success: false, message: error.message });
+    res.status(400).json({ success: false, message: error.message || 'Server Error' });
   }
 };
 

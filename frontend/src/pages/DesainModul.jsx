@@ -27,7 +27,7 @@ export const DesainModul = () => {
       const res = await apiRequest('/spk');
       const all = Array.isArray(res) ? res : (res?.data || []);
       const masuk = all
-        .filter((s) => s.status_umum === 'waiting_engineering' || s.status_desain === 'belum' || s.status_desain === 'proses')
+        .filter((s) => s.status_umum === 'waiting_engineering' && s.status_desain !== 'selesai')
         .sort((a, b) => new Date(b.tanggal_input || b.created_at || 0) - new Date(a.tanggal_input || a.created_at || 0));
       setSpkList(masuk);
     } catch (err) {
@@ -157,6 +157,10 @@ export const DesainModul = () => {
                     ) : (
                       <p className="text-sm text-slate-500 dark:text-slate-400">Belum ada alur kerja. SPK ini belum bisa desain selesai.</p>
                     )}
+                    <div className="mt-3 space-y-1 text-sm">
+                      <p><span className="font-semibold text-slate-600 dark:text-slate-300">Jenis material:</span> <span className="text-slate-800 dark:text-slate-100">{detail?.jenis_material || selected.jenis_material || '-'}</span></p>
+                      <p><span className="font-semibold text-slate-600 dark:text-slate-300">Gambar kerja:</span> <span className="text-slate-800 dark:text-slate-100 break-all">{detail?.gambar_kerja || selected.gambar_kerja || '-'}</span></p>
+                    </div>
                   </div>
                   <Input
                     label="Keterangan Desain (Opsional)"

@@ -81,6 +81,32 @@ export const SpkRegister = () => {
     fetchData();
   }, []);
 
+  const handlePickWaitingSpk = async (id) => {
+    setSelectedWaitingId(id);
+    setJenisMaterial('');
+    setGambarKerja('');
+    setRouting([]);
+    if (!id) return;
+    try {
+      const detail = await apiRequest(`/spk/${id}`);
+      const rows = Array.isArray(detail?.routing) ? detail.routing : [];
+      const mapped = rows
+        .map((r) => ({
+          // Pakai data detail langsung. mpList bisa kosong saat fetch master belum selesai.
+          id: r.proses_id,
+          nama_proses: r.nama_proses || '-',
+          tipe: r.tipe || 'internal',
+          uniqueKey: `${r.id}-${Date.now()}`,
+          karyawan_ids: Array.isArray(r.karyawan_ids) ? r.karyawan_ids : [],
+          tanggal_mulai: r.tanggal_mulai ? String(r.tanggal_mulai).slice(0, 10) : '',
+          tanggal_selesai: r.tanggal_selesai ? String(r.tanggal_selesai).slice(0, 10) : '',
+        }));
+      setRouting(mapped);
+      if (detail?.jenis_material) setJenisMaterial(detail.jenis_material);
+      if (detail?.gambar_kerja) setGambarKerja(detail.gambar_kerja);
+    } catch {}
+  };
+
   const handleAddProses = () => {
     if (!selectedProses) return;
     const prosesData = mpList.find(p => String(p.id) === String(selectedProses));
@@ -170,7 +196,7 @@ export const SpkRegister = () => {
         await apiRequest(`/spk/${selectedWaitingId}/routing`, {
           method: 'PUT',
           body: {
-            routing: routing.map(r => ({ proses_id: r.id, karyawan_ids: r.karyawan_ids || [] })),
+            routing: routing.map(r => ({ proses_id: r.id, karyawan_ids: r.karyawan_ids || [], tanggal_mulai: r.tanggal_mulai || null, tanggal_selesai: r.tanggal_selesai || null })),
             jenis_material: jenisMaterial || null,
             gambar_kerja: gambarKerja || null,
           }
@@ -506,7 +532,7 @@ export const SpkRegister = () => {
 
             <div className="space-y-3 mb-4">
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-heading">SPK Menunggu Routing Engineering *</label>
-              <select value={selectedWaitingId} onChange={(e) => setSelectedWaitingId(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+              <select value={selectedWaitingId} onChange={(e) => handlePickWaitingSpk(e.target.value)} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none">
                 <option value="">-- Pilih SPK --</option>
                 {waitingList.map((s) => (
                   <option key={s.id} value={s.id}>{s.nomor_spk} - {s.nama_customer || ''}</option>
