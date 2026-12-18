@@ -62,7 +62,7 @@ CREATE TABLE IF NOT EXISTS spk (
 CREATE TABLE IF NOT EXISTS spk_routing (
   id TEXT PRIMARY KEY, spk_id TEXT NOT NULL REFERENCES spk(id),
   proses_id TEXT NOT NULL REFERENCES master_proses(id), urutan_ke INTEGER NOT NULL,
-  karyawan_id TEXT REFERENCES master_karyawan(id), UNIQUE(spk_id, urutan_ke)
+  karyawan_id TEXT REFERENCES master_karyawan(id), tanggal_mulai TEXT, tanggal_selesai TEXT, UNIQUE(spk_id, urutan_ke)
 );
 CREATE TABLE IF NOT EXISTS spk_routing_karyawan (
   id TEXT PRIMARY KEY, routing_id TEXT NOT NULL REFERENCES spk_routing(id),

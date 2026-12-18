@@ -56,7 +56,7 @@ export const SpkRegister = () => {
     if (isEngineering) {
       apiRequest('/spk').then((list) => {
         const all = Array.isArray(list) ? list : (list?.data || []);
-        setWaitingList(all.filter((s) => s.status_umum === 'waiting_engineering'));
+        setWaitingList(all.filter((s) => s.status_umum === 'waiting_engineering').sort((a, b) => new Date(b.tanggal_input || b.created_at || 0) - new Date(a.tanggal_input || a.created_at || 0)));
       }).catch(() => {});
     }
     const fetchData = async () => {
@@ -158,6 +158,10 @@ export const SpkRegister = () => {
         setErrorMsg('Nomor SPK dan Customer wajib diisi.');
         return;
       }
+      if (routing.length === 0) {
+        setErrorMsg('Alur kerja wajib diisi. Tambahkan minimal 1 proses.');
+        return;
+      }
     }
 
     try {
@@ -181,6 +185,7 @@ export const SpkRegister = () => {
           ...formData,
           customer_id: parseInt(formData.customer_id),
           prioritas_id: formData.prioritas_id ? parseInt(formData.prioritas_id) : null,
+          routing: routing.map(r => ({ proses_id: r.id, tanggal_mulai: r.tanggal_mulai || null, tanggal_selesai: r.tanggal_selesai || null })),
         };
         await apiRequest('/spk', { method: 'POST', body: payload });
         setSuccessMsg(`SPK ${formData.nomor_spk} berhasil didaftarkan dan menunggu routing Engineering.${formData.tanggal_deadline ? ` Tenggat: ${new Date(formData.tanggal_deadline).toLocaleDateString('id-ID')}.` : ''}`);
@@ -222,7 +227,7 @@ export const SpkRegister = () => {
             <span>{isEngineering ? 'Routing SPK (Engineering)' : 'Input SPK Baru'}</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {isEngineering ? 'Pilih SPK yang menunggu, tentukan alur kerja, desain (gambar kerja), dan jenis material.' : 'Input SPK dan tenggat waktu. Pemilihan alur kerja dilakukan Engineering.'}
+            {isEngineering ? 'Pilih SPK yang menunggu, tentukan alur kerja, desain (gambar kerja), dan jenis material.' : 'Input SPK, tentukan alur kerja, dan schedule opsional per proses. SPK lalu dikerjakan Engineering.'}
           </p>
         </div>
       </div>
@@ -405,6 +410,88 @@ export const SpkRegister = () => {
             </div>
           </Card>
         </div>
+
+        {/* Kolom Kanan: Alur Kerja Admin Produksi (tanpa karyawan) */}
+        {!isEngineering && (
+        <div className="lg:col-span-2 space-y-6">
+          <Card className="p-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+              <h2 className="text-lg font-bold font-heading text-slate-800 dark:text-slate-100">
+                Alur Kerja SPK
+              </h2>
+              <Badge variant="primary">{routing.length} Proses Terpilih</Badge>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+              Pilih urutan proses dari master. Karyawan tidak dipilih di sini. Schedule per proses opsional, boleh dikosongkan.
+            </p>
+            <div className="flex gap-3 mb-4">
+              <select
+                value={selectedProses}
+                onChange={(e) => setSelectedProses(e.target.value)}
+                className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+              >
+                <option value="">-- Pilih Proses untuk Ditambahkan --</option>
+                {mpList.map(p => (
+                  <option key={p.id} value={p.id}>{p.nama_proses} {p.tipe === 'subcont' ? '(Subcont)' : ''}</option>
+                ))}
+              </select>
+              <Button type="button" onClick={handleAddProses} disabled={!selectedProses}>
+                <Plus className="h-4 w-4" />
+                <span>Tambah</span>
+              </Button>
+            </div>
+            <div className="bg-slate-50 dark:bg-slate-900/50 rounded-xl border border-slate-200 dark:border-slate-800 p-2 min-h-[220px]">
+              {routing.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full text-slate-400 py-10">
+                  <FileSignature className="h-10 w-10 mb-3 opacity-20" />
+                  <p className="font-heading">Alur kerja masih kosong.</p>
+                  <p className="text-xs mt-1">Pilih proses di atas lalu klik Tambah.</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {routing.map((proc, index) => (
+                    <div key={proc.uniqueKey} className="p-3 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-sm">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-4 min-w-0">
+                          <div className="flex items-center justify-center h-8 w-8 rounded-full bg-brand-100 dark:bg-brand-900/30 text-brand-700 dark:text-brand-400 font-bold font-heading text-sm shrink-0">
+                            {index + 1}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900 dark:text-slate-100 text-sm font-heading truncate">{proc.nama_proses}</p>
+                            <p className="text-xs text-slate-500">{proc.tipe === 'internal' ? 'Proses Internal' : 'Subcont / Vendor Luar'}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Button type="button" variant="ghost" size="sm" onClick={() => moveUp(index)} disabled={index === 0} className="h-8 w-8 p-0"><ArrowUp className="h-4 w-4" /></Button>
+                          <Button type="button" variant="ghost" size="sm" onClick={() => moveDown(index)} disabled={index === routing.length - 1} className="h-8 w-8 p-0"><ArrowDown className="h-4 w-4" /></Button>
+                          <div className="w-px h-5 bg-slate-200 dark:bg-slate-700 mx-1"></div>
+                          <Button type="button" variant="ghost" size="sm" onClick={() => removeProses(index)} className="h-8 w-8 p-0 text-rose-500 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950"><Trash2 className="h-4 w-4" /></Button>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 mt-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-1">Mulai (Opsional)</label>
+                          <input type="date" value={proc.tanggal_mulai || ''} onChange={(e) => { const nr=[...routing]; nr[index]={...nr[index], tanggal_mulai:e.target.value}; setRouting(nr); }} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-1">Selesai (Opsional)</label>
+                          <input type="date" value={proc.tanggal_selesai || ''} onChange={(e) => { const nr=[...routing]; nr[index]={...nr[index], tanggal_selesai:e.target.value}; setRouting(nr); }} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="mt-6 flex justify-end">
+              <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
+                <Save className="h-5 w-5" />
+                <span>Simpan SPK</span>
+              </Button>
+            </div>
+          </Card>
+        </div>
+        )}
 
         {/* Kolom Kanan: Routing Builder (Engineering saja) */}
         {isEngineering && (

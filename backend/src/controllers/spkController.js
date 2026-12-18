@@ -2,9 +2,9 @@ const db = require('../config/db');
 const { newId } = require('../utils/ids');
 
 exports.createSpk = async (req, res) => {
-  // Fase 4 (SPK dua tahap): Admin Produksi hanya input SPK + tenggat (tanggal_deadline).
-  // Routing dipilih Engineering di endpoint PUT /spk/:id/routing. SPK baru: waiting_engineering.
-  const { nomor_spk, customer_id, prioritas_id, catatan_engineering, tanggal_deadline } = req.body;
+  // Revisi 2026-12-18: Admin Produksi input SPK + tenggat + alur kerja awal (routing tanpa karyawan)
+  // + schedule opsional per proses. Status tetap waiting_engineering; Engineering kerjakan desain lalu material.
+  const { nomor_spk, customer_id, prioritas_id, catatan_engineering, tanggal_deadline, routing } = req.body;
   if (!nomor_spk || !customer_id) {
     return res.status(400).json({ success: false, message: 'Nomor SPK dan Customer wajib diisi.' });
   }
@@ -15,9 +15,22 @@ exports.createSpk = async (req, res) => {
          VALUES ($1, $2, $3, $4, $5, $6, $7, 'waiting_engineering') RETURNING id`,
         [newId(), nomor_spk, customer_id, prioritas_id || null, catatan_engineering || null, tanggal_deadline || null, req.user.id]
       );
-      return spkRes.rows[0].id;
+      const spkId = spkRes.rows[0].id;
+      if (Array.isArray(routing)) {
+        for (let i = 0; i < routing.length; i++) {
+          const item = routing[i];
+          const prosesId = typeof item === 'object' ? item.proses_id : item;
+          const mulai = typeof item === 'object' ? (item.tanggal_mulai || null) : null;
+          const selesai = typeof item === 'object' ? (item.tanggal_selesai || null) : null;
+          await client.query(
+            'INSERT INTO spk_routing (id, spk_id, proses_id, urutan_ke, karyawan_id, tanggal_mulai, tanggal_selesai) VALUES ($1, $2, $3, $4, NULL, $5, $6)',
+            [newId(), spkId, prosesId, i + 1, mulai, selesai]
+          );
+        }
+      }
+      return spkId;
     });
-    res.status(201).json({ success: true, message: 'SPK berhasil diregistrasi, menunggu routing Engineering', data: { spk_id: spkId } });
+    res.status(201).json({ success: true, message: 'SPK berhasil diregistrasi, menunggu Engineering', data: { spk_id: spkId } });
   } catch (error) {
     console.error(error);
     if (error.code === '23505') return res.status(400).json({ success: false, message: 'Nomor SPK sudah pernah didaftarkan.' });
@@ -44,9 +57,11 @@ exports.setRouting = async (req, res) => {
         const kIds = typeof item === 'object' && Array.isArray(item.karyawan_ids)
           ? item.karyawan_ids
           : (item && item.karyawan_id ? [item.karyawan_id] : []);
+        const mulai = typeof item === 'object' ? (item.tanggal_mulai || null) : null;
+        const selesai = typeof item === 'object' ? (item.tanggal_selesai || null) : null;
         const rRes = await client.query(
-          'INSERT INTO spk_routing (id, spk_id, proses_id, urutan_ke, karyawan_id) VALUES ($1, $2, $3, $4, $5) RETURNING id',
-          [newId(), req.params.id, prosesId, i + 1, kIds[0] || null]
+          'INSERT INTO spk_routing (id, spk_id, proses_id, urutan_ke, karyawan_id, tanggal_mulai, tanggal_selesai) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id',
+          [newId(), req.params.id, prosesId, i + 1, kIds[0] || null, mulai, selesai]
         );
         for (const karyawanId of kIds) {
           await client.query('INSERT INTO spk_routing_karyawan (id, routing_id, karyawan_id) VALUES ($1, $2, $3)', [newId(), rRes.rows[0].id, karyawanId]);
