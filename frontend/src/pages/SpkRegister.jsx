@@ -83,7 +83,7 @@ export const SpkRegister = () => {
 
   const handleAddProses = () => {
     if (!selectedProses) return;
-    const prosesData = mpList.find(p => p.id === parseInt(selectedProses));
+    const prosesData = mpList.find(p => String(p.id) === String(selectedProses));
     if (prosesData) {
       setRouting([...routing, { 
         ...prosesData, 
@@ -183,8 +183,8 @@ export const SpkRegister = () => {
       } else {
         const payload = {
           ...formData,
-          customer_id: parseInt(formData.customer_id),
-          prioritas_id: formData.prioritas_id ? parseInt(formData.prioritas_id) : null,
+          customer_id: formData.customer_id || null,
+          prioritas_id: formData.prioritas_id || null,
           routing: routing.map(r => ({ proses_id: r.id, tanggal_mulai: r.tanggal_mulai || null, tanggal_selesai: r.tanggal_selesai || null })),
         };
         await apiRequest('/spk', { method: 'POST', body: payload });
@@ -606,7 +606,7 @@ export const SpkRegister = () => {
                                       value=""
                                       onChange={(e) => {
                                         if (e.target.value) {
-                                          handleAddKaryawan(index, parseInt(e.target.value));
+                                          handleAddKaryawan(index, e.target.value);
                                           setValidationFailed(false);
                                         }
                                       }}

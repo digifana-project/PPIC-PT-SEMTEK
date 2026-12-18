@@ -88,7 +88,7 @@ export const QcModul = () => {
         body: {
           spk_id: selectedSpk.id || selectedSpk.spk_id,
           hasil: hasil,
-          proses_tujuan_rework_id: hasil === 'ng' ? parseInt(reworkProsesId) : null,
+          proses_tujuan_rework_id: hasil === 'ng' ? reworkProsesId : null,
           catatan: catatan || (hasil === 'ok' ? 'Dimensi & visual sesuai spesifikasi standar.' : 'Perbaikan dimensi/visual.'),
           inspector_nama: user?.nama || 'QC Inspector'
         }

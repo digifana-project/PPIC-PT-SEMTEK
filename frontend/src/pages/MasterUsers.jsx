@@ -96,7 +96,7 @@ export const MasterUsers = () => {
 
       const payload = {
         ...formData,
-        departemen_id: formData.departemen_id ? parseInt(formData.departemen_id, 10) : null,
+        departemen_id: formData.departemen_id || null,
       };
 
       if (modalMode === 'add') {

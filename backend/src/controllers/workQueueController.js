@@ -166,11 +166,21 @@ exports.pendingWork = async (req, res) => {
 };
 
 // POST /work-queue/priority — admin_produksi/owner ubah prioritas SPK
+// Frontend WorkQueue kirim level angka (1-3); kolom spk.prioritas_id UUID.
+// Terima UUID langsung, atau angka level -> resolve ke prioritas.id.
 exports.setPriority = async (req, res) => {
   const { spk_id, prioritas_id } = req.body;
-  if (!spk_id || !prioritas_id) return res.status(400).json({ success: false, message: 'spk_id dan prioritas_id wajib diisi.' });
+  if (!spk_id || prioritas_id === undefined || prioritas_id === null || prioritas_id === '') return res.status(400).json({ success: false, message: 'spk_id dan prioritas_id wajib diisi.' });
   try {
-    await db.query('UPDATE spk SET prioritas_id = $1, updated_at = NOW() WHERE id = $2', [prioritas_id, spk_id]);
+    let resolvedId = prioritas_id;
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(prioritas_id))) {
+      const level = parseInt(prioritas_id, 10);
+      if (Number.isNaN(level)) return res.status(400).json({ success: false, message: 'prioritas_id tidak valid.' });
+      const found = await db.query('SELECT id FROM prioritas WHERE level = $1', [level]);
+      if (!found.rows.length) return res.status(400).json({ success: false, message: 'Level prioritas tidak ditemukan.' });
+      resolvedId = found.rows[0].id;
+    }
+    await db.query('UPDATE spk SET prioritas_id = $1, updated_at = NOW() WHERE id = $2', [resolvedId, spk_id]);
     res.json({ success: true, message: 'Prioritas diperbarui' });
   } catch (error) {
     console.error(error);
