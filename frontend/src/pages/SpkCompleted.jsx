@@ -179,7 +179,7 @@ export const SpkCompleted = () => {
           <div className="text-2xl font-black font-heading text-slate-900 dark:text-white">
             {metrics.avgLeadTime} <span className="text-xs font-normal text-slate-500">Hari</span>
           </div>
-          <div className="text-xs text-cyan-600 font-medium">Dari Input s/d Terima</div>
+          <div className="text-xs text-brand-600 font-medium">Dari Input s/d Terima</div>
         </Card>
 
         <Card className="p-4 border-l-4 border-l-rose-500 space-y-1">

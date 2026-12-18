@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Truck, Plus, Edit2, Trash2, Search, AlertCircle, Phone, UserCheck, MapPin } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
@@ -123,7 +123,7 @@ export const MasterVendors = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Truck className="h-7 w-7 text-indigo-500" />
+            <Truck className="h-7 w-7 text-brand-500" />
             <span>Master Vendor (Subcont)</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -179,8 +179,8 @@ export const MasterVendors = () => {
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                  <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-medium mb-1">
-                    <span className="bg-indigo-100 dark:bg-indigo-900/40 px-2 py-0.5 rounded">
+                  <div className="flex items-center gap-2 text-brand-600 dark:text-brand-400 font-medium mb-1">
+                    <span className="bg-brand-100 dark:bg-brand-900/40 px-2 py-0.5 rounded">
                       Proses: {v.jenis_proses || 'Belum ditentukan'}
                     </span>
                   </div>

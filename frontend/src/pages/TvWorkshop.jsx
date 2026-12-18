@@ -91,7 +91,7 @@ export const TvWorkshop = () => {
             <span className="hidden sm:inline text-xs font-bold font-heading">Dashboard</span>
           </Link>
 
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
+          <div className="h-11 w-11 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
             <Activity className="h-6 w-6 text-white" />
           </div>
           <div>

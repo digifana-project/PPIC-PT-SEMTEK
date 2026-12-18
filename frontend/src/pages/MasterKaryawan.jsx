@@ -140,7 +140,7 @@ export const MasterKaryawan = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Users className="h-7 w-7 text-indigo-500" />
+            <Users className="h-7 w-7 text-brand-500" />
             <span>Master Karyawan</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">

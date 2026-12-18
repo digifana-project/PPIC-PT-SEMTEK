@@ -414,7 +414,7 @@ export const SubcontModul = () => {
 
                     <div className="bg-slate-50 dark:bg-slate-900/70 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-2 text-xs">
                       <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
-                        <Building2 className="h-4 w-4 text-indigo-500 shrink-0" />
+                        <Building2 className="h-4 w-4 text-brand-500 shrink-0" />
                         <span className="truncate">{item.vendor_nama}</span>
                       </div>
                       
@@ -540,7 +540,7 @@ export const SubcontModul = () => {
             </div>
             <div className="flex justify-between items-center">
               <span className="text-xs text-slate-500 font-heading">Proses Subcont:</span>
-              <span className="font-bold text-indigo-600 dark:text-indigo-400">{selectedTask?.nama_proses}</span>
+              <span className="font-bold text-brand-600 dark:text-brand-400">{selectedTask?.nama_proses}</span>
             </div>
           </div>
 

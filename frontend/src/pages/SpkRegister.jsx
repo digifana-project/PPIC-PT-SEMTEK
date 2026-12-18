@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { FileSignature, Plus, ArrowUp, ArrowDown, Trash2, CheckCircle2, AlertCircle, Save, Truck, Search, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuthStore } from '../store/useAuthStore';
