@@ -2,6 +2,16 @@ const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
 
+// Sentry: aktif hanya bila SENTRY_DSN terisi di env server. Tanpa DSN, init dilewati.
+const Sentry = require('@sentry/node');
+if (process.env.SENTRY_DSN) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV || 'production',
+    tracesSampleRate: 0.1,
+  });
+}
+
 const authRoutes = require('./routes/authRoutes');
 const departemenRoutes = require('./routes/departemenRoutes');
 const prosesRoutes = require('./routes/prosesRoutes');
@@ -71,6 +81,11 @@ app.use('/api/qc', qcRoutes);
 app.use('/api/delivery', deliveryRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/tv', tvRoutes);
+
+// Sentry error handler Express 5: setelah semua routes, sebelum error handler manual.
+if (process.env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
 
 // Global Error Handler
 app.use((err, req, res, next) => {
