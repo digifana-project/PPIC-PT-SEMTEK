@@ -46,7 +46,7 @@ export const MasterProses = () => {
     setSelectedProsesId(null);
     setFormData({
       nama_proses: '',
-      urutan_default: prosesList.length + 1,
+      urutan_default: (prosesList.reduce((m, p) => Math.max(m, p.urutan_default || 0), 0) + 1),
       tipe: 'internal',
       status: 'active',
     });
@@ -103,6 +103,25 @@ export const MasterProses = () => {
     if (!window.confirm(`Yakin ingin menghapus Proses "${nama}"?`)) return;
     try {
       await apiRequest(`/proses/${id}`, { method: 'DELETE' });
+      // Renormalisasi: urutan_default sisa proses harus rapat 1..n.
+      const sisa = prosesList
+        .filter((p) => p.id !== id)
+        .slice()
+        .sort((a, b) => (a.urutan_default || 0) - (b.urutan_default || 0));
+      for (let i = 0; i < sisa.length; i++) {
+        const target = i + 1;
+        if (sisa[i].urutan_default !== target) {
+          await apiRequest(`/proses/${sisa[i].id}`, {
+            method: 'PUT',
+            body: {
+              nama_proses: sisa[i].nama_proses,
+              urutan_default: target,
+              tipe: sisa[i].tipe || 'internal',
+              status: sisa[i].status || 'active',
+            },
+          });
+        }
+      }
       loadData();
     } catch (err) {
       alert(err.message || 'Gagal menghapus master proses.');

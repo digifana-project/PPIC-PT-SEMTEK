@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Plus, Edit2, Trash2, Search, AlertCircle, Shield, KeyRound } from 'lucide-react';
+import { Users, Plus, Edit2, Trash2, Search, AlertCircle, Shield, KeyRound, Eye, EyeOff } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
@@ -27,6 +27,7 @@ export const MasterUsers = () => {
   });
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const loadData = async () => {
     try {
@@ -154,10 +155,10 @@ export const MasterUsers = () => {
         <div>
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
             <Users className="h-7 w-7 text-purple-500" />
-            <span>Manajemen Pengguna & Hak Akses (6 Role)</span>
+            <span>Manajemen Pengguna & Hak Akses</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Kelola akun seluruh staf, operator mesin, engineering, QC, dan manajemen.
+            Kelola akun seluruh staf, operator, dan engineering.
           </p>
         </div>
         <Button onClick={handleOpenAdd} size="md">
@@ -282,11 +283,22 @@ export const MasterUsers = () => {
             <Input
               id="userPassword"
               label={modalMode === 'add' ? 'Password Awal' : 'Password Baru (Opsional)'}
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               placeholder={modalMode === 'add' ? 'Minimal 6 karakter' : 'Kosongkan jika tak diubah'}
               value={formData.password}
               onChange={(e) => setFormData({ ...formData, password: e.target.value })}
               required={modalMode === 'add'}
+              rightIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  title={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              }
             />
           </div>
 
