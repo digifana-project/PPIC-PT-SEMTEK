@@ -370,6 +370,7 @@ export const WorkQueue = () => {
                       {item.nama_proses} {item.tipe_proses === 'subcont' ? '(Subcont Luar)' : ''}
                     </span>
                   </div>
+                  {user?.role !== 'operator' && (
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                     <span className="flex items-center gap-1.5 font-medium">
                       <User className="h-4 w-4 text-slate-400" /> {item.activity_status === 'running' ? 'Pekerja Aktif:' : 'Penugasan PPIC:'}
@@ -378,6 +379,7 @@ export const WorkQueue = () => {
                       {item.nama_karyawan || '-'}
                     </span>
                   </div>
+                  )}
                   <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Clock className="h-4 w-4 text-slate-400" /> Waktu Antrean:
