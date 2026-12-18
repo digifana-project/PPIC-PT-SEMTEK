@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity,
@@ -186,14 +186,14 @@ export const TvWorkshop = () => {
                     <div className="flex justify-between items-center">
                       <span className="font-mono font-bold text-white text-sm">{t.nomor_spk}</span>
                       {t.prioritas_level === 1 ? (
-                        <span className="px-1.5 py-0.5 rounded bg-rose-600 text-[10px] font-black uppercase text-white animate-pulse">URGENT</span>
+                        <span className="px-1.5 py-0.5 rounded bg-rose-600 text-xs font-black uppercase text-white animate-pulse">URGENT</span>
                       ) : (
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${t.activity_status === 'running' ? 'bg-brand-600 text-white' : t.activity_status === 'pending' ? 'bg-rose-600 text-white' : 'bg-amber-600/60 text-amber-200'}`}>{t.activity_status}</span>
+                        <span className={`px-1.5 py-0.5 rounded text-xs font-bold uppercase ${t.activity_status === 'running' ? 'bg-brand-600 text-white' : t.activity_status === 'pending' ? 'bg-rose-600 text-white' : 'bg-amber-600/60 text-amber-200'}`}>{t.activity_status}</span>
                       )}
                     </div>
                     <div className="text-slate-400 truncate">{t.nama_customer}</div>
-                    {t.catatan && <div className="text-[11px] font-medium text-brand-300 truncate bg-brand-950/50 px-2 py-0.5 rounded border border-brand-800/40">▶ {t.catatan}</div>}
-                    <div className="text-[10px] text-slate-500 font-mono flex items-center gap-1"><Clock className="h-3 w-3" /><span>Masuk: {new Date(t.status_waktu).toLocaleTimeString('id-ID')}</span></div>
+                    {t.catatan && <div className="text-xs font-medium text-brand-300 truncate bg-brand-950/50 px-2 py-0.5 rounded border border-brand-800/40">â–¶ {t.catatan}</div>}
+                    <div className="text-xs text-slate-500 font-mono flex items-center gap-1"><Clock className="h-3 w-3" /><span>Masuk: {new Date(t.status_waktu).toLocaleTimeString('id-ID')}</span></div>
                   </div>
                 ))
               )}

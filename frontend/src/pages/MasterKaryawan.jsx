@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Users, Plus, Edit2, Trash2, Search, Check, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
@@ -204,7 +204,7 @@ export const MasterKaryawan = () => {
                       <div className="flex flex-wrap gap-1.5">
                         {k.proses_details && k.proses_details.length > 0 ? (
                           k.proses_details.map((pd, idx) => (
-                            <span key={idx} className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase">
+                            <span key={idx} className="px-2 py-0.5 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 uppercase">
                               {pd}
                             </span>
                           ))
@@ -324,7 +324,7 @@ export const MasterKaryawan = () => {
                 })
               )}
             </div>
-            <p className="text-[10px] text-slate-500 mt-1">Centang proses atau mesin mana saja yang bisa dioperasikan oleh karyawan ini.</p>
+            <p className="text-xs text-slate-500 mt-1">Centang proses atau mesin mana saja yang bisa dioperasikan oleh karyawan ini.</p>
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">

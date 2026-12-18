@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   Truck,
   FileCheck,
@@ -395,7 +395,7 @@ export const DeliveryModul = () => {
                         <span>{deliv.tanggal_kirim}</span>
                       </div>
                       {deliv.catatan && (
-                        <div className="pt-1 text-[11px] text-slate-500 border-t border-slate-200 dark:border-slate-800 italic">
+                        <div className="pt-1 text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800 italic">
                           "{deliv.catatan}"
                         </div>
                       )}
@@ -455,12 +455,12 @@ export const DeliveryModul = () => {
                       <td className="py-3.5 px-4 text-xs">
                         <div className="flex items-center gap-1.5 mb-1">
                           {item.metode_pengiriman === 'diambil' ? (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
                               <Package className="h-3 w-3" />
                               <span>DIAMBIL SENDIRI</span>
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 flex items-center gap-1">
                               <Truck className="h-3 w-3" />
                               <span>DIANTAR ARMADA</span>
                             </span>
@@ -539,7 +539,7 @@ export const DeliveryModul = () => {
                 </div>
                 <div>
                   <div className="font-bold text-sm font-heading">Diantar</div>
-                  <div className="text-[11px] opacity-80">Armada / Driver Pabrik</div>
+                  <div className="text-xs opacity-80">Armada / Driver Pabrik</div>
                 </div>
               </button>
 
@@ -557,7 +557,7 @@ export const DeliveryModul = () => {
                 </div>
                 <div>
                   <div className="font-bold text-sm font-heading">Diambil</div>
-                  <div className="text-[11px] opacity-80">Diambil Sendiri Konsumen</div>
+                  <div className="text-xs opacity-80">Diambil Sendiri Konsumen</div>
                 </div>
               </button>
             </div>

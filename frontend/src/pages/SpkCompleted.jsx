@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+﻿import React, { useEffect, useState, useMemo } from 'react';
 import {
   Archive,
   CheckCircle2,
@@ -159,7 +159,7 @@ export const SpkCompleted = () => {
           <div className="text-2xl font-black font-heading text-slate-900 dark:text-white">
             {metrics.totalCount} <span className="text-xs font-normal text-slate-500">SPK</span>
           </div>
-          <div className="text-[11px] text-emerald-600 font-medium">100% Closed & Diterima</div>
+          <div className="text-xs text-emerald-600 font-medium">100% Closed & Diterima</div>
         </Card>
 
         <Card className="p-4 border-l-4 border-l-brand-500 space-y-1">
@@ -169,7 +169,7 @@ export const SpkCompleted = () => {
           <div className="text-2xl font-black font-heading text-slate-900 dark:text-white">
             {metrics.uniqueCustomers} <span className="text-xs font-normal text-slate-500">Customer</span>
           </div>
-          <div className="text-[11px] text-slate-500 font-medium">Berdasarkan Filter Aktif</div>
+          <div className="text-xs text-slate-500 font-medium">Berdasarkan Filter Aktif</div>
         </Card>
 
         <Card className="p-4 border-l-4 border-l-cyan-500 space-y-1">
@@ -179,7 +179,7 @@ export const SpkCompleted = () => {
           <div className="text-2xl font-black font-heading text-slate-900 dark:text-white">
             {metrics.avgLeadTime} <span className="text-xs font-normal text-slate-500">Hari</span>
           </div>
-          <div className="text-[11px] text-cyan-600 font-medium">Dari Input s/d Terima</div>
+          <div className="text-xs text-cyan-600 font-medium">Dari Input s/d Terima</div>
         </Card>
 
         <Card className="p-4 border-l-4 border-l-rose-500 space-y-1">
@@ -189,7 +189,7 @@ export const SpkCompleted = () => {
           <div className="text-2xl font-black font-heading text-slate-900 dark:text-white">
             {metrics.urgentCount} <span className="text-xs font-normal text-slate-500">SPK</span>
           </div>
-          <div className="text-[11px] text-rose-600 font-medium">Tuntas Tepat Waktu</div>
+          <div className="text-xs text-rose-600 font-medium">Tuntas Tepat Waktu</div>
         </Card>
       </div>
 
@@ -280,7 +280,7 @@ export const SpkCompleted = () => {
                       <div className="font-mono font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <span>{item.nomor_spk}</span>
                       </div>
-                      <div className="mt-1 text-[11px] font-mono text-slate-400">
+                      <div className="mt-1 text-xs font-mono text-slate-400">
                         Deadline: {item.tanggal_deadline ? new Date(item.tanggal_deadline).toLocaleDateString('id-ID') : '-'}
                       </div>
                       <div className="mt-1">

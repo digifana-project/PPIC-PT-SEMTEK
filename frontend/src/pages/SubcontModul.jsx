@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   Truck,
   Send,
@@ -436,7 +436,7 @@ export const SubcontModul = () => {
                       </div>
 
                       {item.instruksi && (
-                        <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-[11px] text-slate-500 italic">
+                        <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 text-xs text-slate-500 italic">
                           "{item.instruksi}"
                         </div>
                       )}

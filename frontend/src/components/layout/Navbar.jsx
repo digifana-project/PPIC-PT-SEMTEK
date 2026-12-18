@@ -27,14 +27,14 @@ export const Navbar = ({ sidebarOpen, onToggleSidebar }) => {
         </button>
         
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center shadow-glow-sm">
+          <div className="h-8 w-8 rounded-lg bg-gradient-to-tr from-brand-600 to-brand-400 flex items-center justify-center shadow-glow-sm">
             <Activity className="h-5 w-5 text-white" />
           </div>
           <div>
             <span className="font-heading font-extrabold text-base tracking-tight text-slate-900 dark:text-white block sm:inline">
               Sinergi Metal Teknik
             </span>
-            <span className="hidden sm:inline-block ml-2 text-[11px] font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+            <span className="hidden sm:inline-block ml-2 text-xs font-semibold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
               MES v1.0
             </span>
           </div>

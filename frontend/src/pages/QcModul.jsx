@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   ClipboardCheck,
   CheckCircle2,
@@ -248,7 +248,7 @@ export const QcModul = () => {
 
                     {/* Routing Path Preview */}
                     <div className="bg-slate-50 dark:bg-slate-900/60 rounded-xl p-3 border border-slate-200/60 dark:border-slate-800 space-y-2">
-                      <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider font-heading flex items-center gap-1.5">
+                      <div className="text-xs font-bold text-slate-400 uppercase tracking-wider font-heading flex items-center gap-1.5">
                         <Layers className="h-3.5 w-3.5" />
                         <span>Rute Manufaktur yang Telah Dilalui:</span>
                       </div>
@@ -463,7 +463,7 @@ export const QcModul = () => {
               rows={3}
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
-              placeholder={hasil === 'ok' ? 'Contoh: Toleransi dimensi ±0.1mm aman, ketebalan cat rata...' : 'Jelaskan alasan reject, bagian yang miring/cacat, dan instruksi perbaikannya...'}
+              placeholder={hasil === 'ok' ? 'Contoh: Toleransi dimensi Â±0.1mm aman, ketebalan cat rata...' : 'Jelaskan alasan reject, bagian yang miring/cacat, dan instruksi perbaikannya...'}
               className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm p-3 focus:ring-2 focus:ring-brand-500 outline-none"
             />
           </div>

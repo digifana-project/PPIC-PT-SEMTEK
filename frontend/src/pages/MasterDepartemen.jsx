@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Building2, Plus, Edit2, Trash2, Layers, Search, AlertCircle } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
@@ -285,7 +285,7 @@ export const MasterDepartemen = () => {
                       <div className="flex-1 flex justify-between items-center text-sm font-medium text-slate-700 dark:text-slate-200">
                         <span>{p.nama_proses}</span>
                         {isDisabled && (
-                          <span className="text-[10px] text-amber-600 bg-amber-50 dark:bg-amber-950 dark:text-amber-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                          <span className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-950 dark:text-amber-400 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
                             Di {assignedDept.nama}
                           </span>
                         )}

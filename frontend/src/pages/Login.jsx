@@ -46,10 +46,10 @@ export const Login = () => {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen w-full flex items-center justify-center p-4 relative overflow-hidden bg-slate-50 text-slate-900 dark:bg-surface dark:text-slate-100">
       {/* Dynamic Background Glows */}
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-500/20 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-brand-400/15 rounded-full blur-3xl pointer-events-none" />
 
       {/* Theme Switcher in Corner */}
       <div className="absolute top-6 right-6">
@@ -66,7 +66,7 @@ export const Login = () => {
         <div className="rounded-3xl border border-slate-200 dark:border-slate-800/80 bg-white/85 dark:bg-slate-900/80 backdrop-blur-2xl shadow-2xl p-8 sm:p-10">
           {/* Logo & Header */}
           <div className="text-center space-y-2 mb-8">
-            <div className="inline-flex h-14 w-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-cyan-400 items-center justify-center shadow-glow-md mb-2">
+            <div className="inline-flex h-14 w-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-brand-400 items-center justify-center shadow-glow-md mb-2">
               <Activity className="h-8 w-8 text-white" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold font-heading tracking-tight text-slate-900 dark:text-white">

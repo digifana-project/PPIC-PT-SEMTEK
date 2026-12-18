@@ -138,7 +138,7 @@ export const MasterProses = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
-            <Layers className="h-7 w-7 text-cyan-500" />
+            <Layers className="h-7 w-7 text-brand-500" />
             <span>Master Proses (Dynamic Routing)</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
@@ -213,7 +213,7 @@ export const MasterProses = () => {
                     <td className="py-4 px-4 text-right">
                       {p.id <= 9 ? (
                         <div className="flex justify-end">
-                          <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
+                          <div className="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-slate-400 text-xs font-bold uppercase tracking-wider">
                             <Lock className="h-3 w-3" />
                             <span>Sistem TV</span>
                           </div>

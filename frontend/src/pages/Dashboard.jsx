@@ -176,7 +176,7 @@ export const Dashboard = () => {
               <div className="text-3xl font-extrabold font-heading text-brand-500 flex items-center gap-3">
                 <span>{stats.runningCount}</span>
                 {stats.pendingCount > 0 && (
-                  <Badge variant="danger" size="sm" className="text-[10px] uppercase font-bold animate-pulse">{stats.pendingCount} Pending</Badge>
+                  <Badge variant="danger" size="sm" className="text-xs uppercase font-bold animate-pulse">{stats.pendingCount} Pending</Badge>
                 )}
               </div>
               <p className="text-xs text-slate-500">Sedang di mesin / operator</p>
@@ -342,10 +342,10 @@ export const Dashboard = () => {
               </Link>
             </Card>
 
-            <Card hoverEffect className="p-5 border-l-4 border-l-indigo-500 space-y-3 flex flex-col justify-between">
+            <Card hoverEffect className="p-5 border-l-4 border-l-brand-500 space-y-3 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-500">
+                  <div className="p-2.5 rounded-xl bg-brand-500/10 text-brand-500">
                     <Building2 className="h-6 w-6" />
                   </div>
                   <div>
@@ -392,17 +392,17 @@ export const Dashboard = () => {
               </Link>
             </Card>
 
-            <Card hoverEffect className="p-5 border-l-4 border-l-teal-500 space-y-3 flex flex-col justify-between">
+            <Card hoverEffect className="p-5 border-l-4 border-l-emerald-500 space-y-3 flex flex-col justify-between">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-teal-500/10 text-teal-500">
+                  <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-500">
                     <Archive className="h-6 w-6" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold font-heading text-slate-900 dark:text-white">
                       Riwayat SPK Selesai
                     </h3>
-                    <p className="text-xs text-slate-500"><strong className="text-teal-500">{stats.closedCount} SPK</strong> diterima konsumen</p>
+                    <p className="text-xs text-slate-500"><strong className="text-emerald-500">{stats.closedCount} SPK</strong> diterima konsumen</p>
                   </div>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-400">

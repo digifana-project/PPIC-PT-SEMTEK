@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../services/api';
 import { 
@@ -248,7 +248,7 @@ export const TvWorkshop2 = () => {
                 <h2 className="font-bold text-sm text-white font-heading whitespace-normal break-words leading-tight pr-2">
                   {idx + 1}. {station}
                 </h2>
-                <div className={`text-[10px] px-2 py-1 rounded-md font-bold whitespace-nowrap ${
+                <div className={`text-xs px-2 py-1 rounded-md font-bold whitespace-nowrap ${
                   tasks.length > 0 ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-slate-700/50 text-slate-400'
                 }`}>
                   {tasks.length} Berjalan
@@ -277,13 +277,13 @@ export const TvWorkshop2 = () => {
                       {/* SPK Header */}
                       <div className="mb-2">
                         <div className="text-brand-400 font-bold text-sm leading-tight truncate">{task.nomor_spk}</div>
-                        <div className="text-slate-300 text-[11px] font-medium truncate w-full mt-0.5" title={task.nama_customer}>{task.nama_customer}</div>
+                        <div className="text-slate-300 text-xs font-medium truncate w-full mt-0.5" title={task.nama_customer}>{task.nama_customer}</div>
                       </div>
 
                       <div className="space-y-1.5 mt-2.5 pt-2.5 border-t border-slate-700/50">
                         {/* Status Label (Placed Above Pekerja) */}
                         <div className="flex items-center gap-1.5 text-xs">
-                          <span className="text-slate-500 text-[11px]">Status:</span>
+                          <span className="text-slate-500 text-xs">Status:</span>
                           <span className={`text-[8.5px] font-extrabold tracking-widest px-1.5 py-0.5 rounded border uppercase inline-flex items-center gap-1 ${getStatusColor(task.activity_status)}`}>
                             {getStatusLabel(task.activity_status)}
                           </span>
@@ -299,7 +299,7 @@ export const TvWorkshop2 = () => {
                             </div>
                           )}
                           <div className="text-slate-300 flex-1 leading-snug">
-                            <span className="text-slate-500 text-[11px]">{station === 'Subcont' ? 'Vendor: ' : 'Pekerja: '}</span>
+                            <span className="text-slate-500 text-xs">{station === 'Subcont' ? 'Vendor: ' : 'Pekerja: '}</span>
                             <span className="font-semibold text-white ml-1">
                               {station === 'Subcont' 
                                 ? (task.nama_vendor || 'Menunggu Vendor...') 
@@ -318,7 +318,7 @@ export const TvWorkshop2 = () => {
                             <Clock className="h-3.5 w-3.5 shrink-0 text-amber-400 mt-0.5" />
                           )}
                           <div className="flex-1 leading-snug">
-                            <span className="text-slate-500 text-[11px]">
+                            <span className="text-slate-500 text-xs">
                               {task.activity_status === 'running' 
                                 ? 'Sedang Dikerjakan: ' 
                                 : task.activity_status === 'pending' 

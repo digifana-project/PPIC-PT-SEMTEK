@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   PlayCircle,
   CheckCircle2,
@@ -344,7 +344,7 @@ export const WorkQueue = () => {
                         <button
                           onClick={() => handleOpenPriorityModal(item)}
                           title="Klik untuk ubah prioritas SPK ini"
-                          className="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 bg-brand-500/10 px-2 py-0.5 rounded-full"
+                          className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 bg-brand-500/10 px-2 py-0.5 rounded-full"
                         >
                           <SlidersHorizontal className="h-3 w-3" />
                           <span>Atur Prioritas</span>
@@ -468,7 +468,7 @@ export const WorkQueue = () => {
               placeholder="Contoh: Pemotongan plat tebal 2mm, Setting dies bending V-12, Pengelasan siku rangka..."
               required
             />
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-xs text-slate-400 mt-1">
               Catatan ini akan langsung tampil di kartu antrean kerja dan dashboard monitoring agar tim mengetahui detail aktivitas saat ini.
             </p>
           </div>
@@ -613,7 +613,7 @@ export const WorkQueue = () => {
               >
                 <Flame className="h-5 w-5 mx-auto mb-1 text-rose-500" />
                 <div className="text-xs font-heading font-bold">Urgent (Cito)</div>
-                <div className="text-[10px] opacity-70">Prioritas Teratas</div>
+                <div className="text-xs opacity-70">Prioritas Teratas</div>
               </button>
 
               <button
@@ -627,7 +627,7 @@ export const WorkQueue = () => {
               >
                 <AlertCircle className="h-5 w-5 mx-auto mb-1 text-amber-500" />
                 <div className="text-xs font-heading font-bold">High</div>
-                <div className="text-[10px] opacity-70">Prioritas Tinggi</div>
+                <div className="text-xs opacity-70">Prioritas Tinggi</div>
               </button>
 
               <button
@@ -641,7 +641,7 @@ export const WorkQueue = () => {
               >
                 <Clock className="h-5 w-5 mx-auto mb-1 text-slate-500" />
                 <div className="text-xs font-heading font-bold">Normal</div>
-                <div className="text-[10px] opacity-70">Urutan Standar</div>
+                <div className="text-xs opacity-70">Urutan Standar</div>
               </button>
             </div>
             <p className="text-xs text-slate-500 pt-1">

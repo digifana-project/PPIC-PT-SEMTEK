@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   FileSignature,
   Search,
@@ -246,7 +246,7 @@ export const SpkTracking = () => {
                   {/* Step 0: Material */}
                   <div className="p-3.5 rounded-xl border bg-slate-50/50 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-heading">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-heading">
                         Bahan Baku (Material)
                       </span>
                       {spk.material_status === 'ready' ? (
@@ -274,7 +274,7 @@ export const SpkTracking = () => {
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-heading">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-heading">
                             Urutan {r.urutan_ke}: {r.tipe === 'subcont' ? 'Subcont' : 'Internal'}
                           </span>
                           {visual.badge}
@@ -284,7 +284,7 @@ export const SpkTracking = () => {
                           <span>{r.nama_proses}</span>
                         </div>
                         {r.catatan && (
-                          <div className="text-[11px] text-slate-500 italic truncate" title={r.catatan}>
+                          <div className="text-xs text-slate-500 italic truncate" title={r.catatan}>
                             "{r.catatan}"
                           </div>
                         )}
@@ -295,7 +295,7 @@ export const SpkTracking = () => {
                   {/* QC & Delivery Steps */}
                   <div className="p-3.5 rounded-xl border bg-slate-50/50 dark:bg-slate-900/50 border-slate-200/70 dark:border-slate-800 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 font-heading">
+                      <span className="text-xs font-bold uppercase tracking-wider text-slate-400 font-heading">
                         Inspeksi QC & Delivery
                       </span>
                       {spk.status_umum === 'closed' ? (

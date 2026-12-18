@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { FileSignature, Plus, ArrowUp, ArrowDown, Trash2, CheckCircle2, AlertCircle, Save, Truck, Search, X } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { useAuthStore } from '../store/useAuthStore';
@@ -271,7 +271,7 @@ export const SpkRegister = () => {
                     Customer <span className="text-rose-500">*</span>
                   </label>
                   {selectedCustomer && (
-                    <span className="text-[11px] font-mono text-brand-600 dark:text-brand-400 font-semibold">
+                    <span className="text-xs font-mono text-brand-600 dark:text-brand-400 font-semibold">
                       {selectedCustomer.kode}
                     </span>
                   )}
@@ -288,8 +288,8 @@ export const SpkRegister = () => {
                           {selectedCustomer.nama}
                         </div>
                         {selectedCustomer.pic && (
-                          <div className="text-[11px] text-slate-500 truncate">
-                            PIC: {selectedCustomer.pic} {selectedCustomer.telepon ? `• ${selectedCustomer.telepon}` : ''}
+                          <div className="text-xs text-slate-500 truncate">
+                            PIC: {selectedCustomer.pic} {selectedCustomer.telepon ? `â€¢ ${selectedCustomer.telepon}` : ''}
                           </div>
                         )}
                       </div>
@@ -344,7 +344,7 @@ export const SpkRegister = () => {
                             >
                               <div className="min-w-0 pr-2">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-bold text-[11px] text-brand-600 dark:text-brand-400 font-mono">
+                                  <span className="font-bold text-xs text-brand-600 dark:text-brand-400 font-mono">
                                     [{c.kode}]
                                   </span>
                                   <span className="text-sm font-semibold text-slate-800 dark:text-slate-200 group-hover:text-brand-600 dark:group-hover:text-brand-400 truncate">
@@ -352,8 +352,8 @@ export const SpkRegister = () => {
                                   </span>
                                 </div>
                                 {c.pic && (
-                                  <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                                    PIC: {c.pic} {c.telepon ? `• ${c.telepon}` : ''}
+                                  <div className="text-xs text-slate-400 mt-0.5 truncate">
+                                    PIC: {c.pic} {c.telepon ? `â€¢ ${c.telepon}` : ''}
                                   </div>
                                 )}
                               </div>
@@ -392,7 +392,7 @@ export const SpkRegister = () => {
                   onChange={(e) => setFormData({...formData, tanggal_deadline: e.target.value})}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2.5 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none"
                 />
-                <p className="text-[11px] text-slate-400 mt-1">Tanggal input tercatat otomatis saat SPK disimpan.</p>
+                <p className="text-xs text-slate-400 mt-1">Tanggal input tercatat otomatis saat SPK disimpan.</p>
               </div>
 
               <div>
@@ -470,11 +470,11 @@ export const SpkRegister = () => {
                       </div>
                       <div className="grid grid-cols-2 gap-3 mt-3">
                         <div>
-                          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-1">Mulai (Opsional)</label>
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-1">Mulai (Opsional)</label>
                           <input type="date" value={proc.tanggal_mulai || ''} onChange={(e) => { const nr=[...routing]; nr[index]={...nr[index], tanggal_mulai:e.target.value}; setRouting(nr); }} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-1">Selesai (Opsional)</label>
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-1">Selesai (Opsional)</label>
                           <input type="date" value={proc.tanggal_selesai || ''} onChange={(e) => { const nr=[...routing]; nr[index]={...nr[index], tanggal_selesai:e.target.value}; setRouting(nr); }} className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm py-2 px-3 focus:ring-2 focus:ring-brand-500 focus:outline-none" />
                         </div>
                       </div>
@@ -628,7 +628,7 @@ export const SpkRegister = () => {
                                       ))}
                                     </select>
                                     {validationFailed && (!proc.karyawan_ids || proc.karyawan_ids.length === 0) && (
-                                      <span className="text-[11px] text-rose-500 font-semibold animate-pulse">
+                                      <span className="text-xs text-rose-500 font-semibold animate-pulse">
                                         Wajib pilih minimal 1 karyawan!
                                       </span>
                                     )}

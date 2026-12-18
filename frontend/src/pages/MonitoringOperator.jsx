@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+﻿import React, { useEffect, useMemo, useState } from 'react';
 import { ClipboardList, RefreshCw, Search, Clock, PlayCircle } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
@@ -141,9 +141,9 @@ export const MonitoringOperator = () => {
                         Sedang mengerjakan: {item.catatan}
                       </div>
                     )}
-                    <div className="text-[11px] text-slate-400 font-mono">
+                    <div className="text-xs text-slate-400 font-mono">
                       Masuk: {new Date(item.status_waktu || item.created_at).toLocaleTimeString('id-ID')}
-                      {item.nama_karyawan && item.nama_karyawan !== '-' ? ` • ${item.nama_karyawan}` : ''}
+                      {item.nama_karyawan && item.nama_karyawan !== '-' ? ` â€¢ ${item.nama_karyawan}` : ''}
                     </div>
                   </Card>
                 ))}

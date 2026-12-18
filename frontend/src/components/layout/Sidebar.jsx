@@ -96,13 +96,13 @@ export const Sidebar = ({ isOpen, onClose }) => {
           roles: ['owner', 'engineering'],
         },
         {
-          name: 'Work Queue (Antrean Kerja)',
+          name: 'Work Queue',
           path: '/work-queue',
           icon: PlaySquare,
           roles: ['operator', 'admin_produksi'],
         },
         {
-          name: 'Monitoring Operator (Hari Ini)',
+          name: 'Monitoring Operator',
           path: '/monitoring-operator',
           icon: ClipboardList,
           roles: ['owner', 'admin_produksi', 'engineering'],
@@ -213,7 +213,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
           return (
             <div key={idx} className="space-y-1.5">
-              <h4 className="px-3 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 font-heading">
+              <h4 className="px-3 truncate text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500 font-heading">
                 {section.title}
               </h4>
               <div className="space-y-1">
@@ -233,7 +233,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                         }`
                       }
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
                         <Icon
                           className={`h-5 w-5 shrink-0 transition-colors ${
                             isActive
@@ -241,7 +241,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                               : 'text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200'
                           }`}
                         />
-                        <span className="truncate">{item.name}</span>
+                        <span className="truncate min-w-0">{item.name}</span>
                       </div>
                       {isActive && <ChevronRight className="h-4 w-4 text-white/80 shrink-0" />}
                     </NavLink>
@@ -255,13 +255,13 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
       {/* Pinned Footer */}
       <div className="shrink-0 border-t border-slate-200/80 dark:border-slate-800/80 p-3.5 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between">
-        <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+        <p className="text-xs text-slate-400 dark:text-slate-500 font-medium truncate min-w-0">
           PT Sinergi Metal Teknik &copy; 2026
         </p>
         <button
           onClick={onClose}
           title="Sembunyikan Sidebar"
-          className="hidden lg:flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors"
+          className="hidden lg:flex items-center gap-1 text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md hover:bg-slate-200/50 dark:hover:bg-slate-800 transition-colors shrink-0"
         >
           <PanelLeftClose className="h-4 w-4" />
         </button>
@@ -273,11 +273,11 @@ export const Sidebar = ({ isOpen, onClose }) => {
     <>
       {/* 1. DESKTOP IN-FLOW SIDEBAR: Seamlessly docked inside the flex viewport */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 h-full border-r border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-[#0c121e]/80 backdrop-blur-xl transition-[width,opacity] duration-300 ease-in-out z-10 ${
-          isOpen ? 'w-64 opacity-100' : 'w-0 opacity-0 overflow-hidden border-r-0'
+        className={`hidden lg:flex flex-col shrink-0 h-full border-r border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-surface/80 backdrop-blur-xl transition-[width,opacity] duration-300 ease-in-out z-10 ${
+          isOpen ? 'w-72 opacity-100' : 'w-0 opacity-0 overflow-hidden border-r-0'
         }`}
       >
-        <div className="w-64 h-full flex flex-col">
+        <div className="w-72 h-full flex flex-col">
           {navContent}
         </div>
       </aside>
@@ -294,7 +294,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
       {/* Mobile Drawer Panel */}
       <div
-        className={`fixed inset-y-0 left-0 z-50 w-72 h-full bg-white dark:bg-[#0c121e] border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out lg:hidden ${
+        className={`fixed inset-y-0 left-0 z-50 w-72 h-full bg-white dark:bg-surface border-r border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col transition-transform duration-300 ease-in-out lg:hidden ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
