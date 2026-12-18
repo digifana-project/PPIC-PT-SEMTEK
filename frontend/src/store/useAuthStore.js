@@ -20,7 +20,23 @@ const sanitizeUser = (user) => {
   };
 };
 
+// Token kedaluwarsa dari sesi lama dibersihkan saat aplikasi dimuat, supaya
+// ProtectedRoute tidak mengira user sudah login dengan token mati.
+const isTokenExpired = (t) => {
+  try {
+    const payload = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+};
+
 let storedToken = localStorage.getItem('protrack_token');
+if (storedToken && isTokenExpired(storedToken)) {
+  localStorage.removeItem('protrack_token');
+  localStorage.removeItem('protrack_user');
+  storedToken = null;
+}
 let storedUser = null;
 try {
   const raw = localStorage.getItem('protrack_user');

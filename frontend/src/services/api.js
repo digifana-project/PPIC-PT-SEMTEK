@@ -18,7 +18,9 @@ function handleUnauthorized() {
 export const apiRequest = async (endpoint, options = {}) => {
   const method = options.method || 'GET';
   const headers = { 'Content-Type': 'application/json' };
-  const token = getToken();
+  // Login tidak boleh membawa token lama: endpoint publik, token basi/asing tidak relevan.
+  const isLoginEndpoint = endpoint.startsWith('/auth/login');
+  const token = isLoginEndpoint ? null : getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
   let res;
@@ -32,17 +34,19 @@ export const apiRequest = async (endpoint, options = {}) => {
     throw new Error('Tidak dapat terhubung ke server. Periksa jaringan Anda.');
   }
 
-  if (res.status === 401) {
-    handleUnauthorized();
-    throw new Error('Sesi berakhir. Silakan login ulang.');
-  }
-
   const text = await res.text();
   let parsed;
   try {
     parsed = text ? JSON.parse(text) : null;
   } catch {
     throw new Error('Server membalas format tidak valid.');
+  }
+
+  // 401 dari login = kredensial salah: tampilkan pesan backend apa adanya, jangan
+  // diperlakukan sebagai sesi berakhir. 401 endpoint lain = sesi berakhir sungguhan.
+  if (res.status === 401 && !isLoginEndpoint) {
+    handleUnauthorized();
+    throw new Error('Sesi berakhir. Silakan login ulang.');
   }
 
   if (!res.ok) {
