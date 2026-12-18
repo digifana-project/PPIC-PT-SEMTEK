@@ -9,8 +9,8 @@ const {
 } = require('../controllers/userController');
 const { authenticateToken, authorizeRoles } = require('../middlewares/auth');
 
-router.get('/', authenticateToken, getAllUsers);
-router.get('/:id', authenticateToken, getUserById);
+router.get('/', authenticateToken, authorizeRoles('owner', 'admin_produksi'), getAllUsers);
+router.get('/:id', authenticateToken, authorizeRoles('owner', 'admin_produksi'), getUserById);
 
 // Only Owner & Admin Produksi can manage users
 router.post('/', authenticateToken, authorizeRoles('owner', 'admin_produksi'), createUser);

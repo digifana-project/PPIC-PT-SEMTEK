@@ -51,6 +51,11 @@ exports.setRouting = async (req, res) => {
       if (!spkRes.rows.length) throw new Error('SPK tidak ditemukan');
       if (spkRes.rows[0].status_umum !== 'waiting_engineering') throw new Error('SPK sudah tidak menunggu Engineering (routing sudah terisi atau status lain).');
 
+      // Admin Produksi sudah isi alur awal saat create. Ganti total sebelum INSERT baru,
+      // hindari UNIQUE (spk_id, urutan_ke) dan routing dobel.
+      await client.query('DELETE FROM spk_routing_karyawan WHERE routing_id IN (SELECT id FROM spk_routing WHERE spk_id = $1)', [req.params.id]);
+      await client.query('DELETE FROM spk_routing WHERE spk_id = $1', [req.params.id]);
+
       for (let i = 0; i < routing.length; i++) {
         const item = routing[i];
         const prosesId = typeof item === 'object' ? item.proses_id : item;

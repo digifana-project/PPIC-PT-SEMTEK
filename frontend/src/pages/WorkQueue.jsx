@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   PlayCircle,
   CheckCircle2,
@@ -56,7 +56,7 @@ export const WorkQueue = () => {
   const [taskForStart, setTaskForStart] = useState(null);
   const [keteranganStart, setKeteranganStart] = useState('');
 
-  const isSupervisorOrAdmin = user?.role === 'admin_produksi' || user?.role === 'owner';
+  const isAdminOrOwner = user?.role === 'admin_produksi' || user?.role === 'owner';
 
   const loadQueue = async () => {
     try {
@@ -227,11 +227,11 @@ export const WorkQueue = () => {
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
             <Layers className="h-7 w-7 text-brand-500" />
             <span>
-              {isSupervisorOrAdmin ? 'Supervisi & Antrean Lantai Produksi (Work Queue)' : 'Antrean Kerja'}
+              {isAdminOrOwner ? 'Antrean Lantai Produksi (Work Queue)' : 'Antrean Kerja'}
             </span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            {isSupervisorOrAdmin 
+            {isAdminOrOwner 
               ? 'Monitoring seluruh antrean mesin secara terpadu dengan hak otoritas pengaturan prioritas SPK.'
               : 'Daftar pesanan aktif yang harus diproses oleh stasiun kerja.'}
           </p>
@@ -339,8 +339,8 @@ export const WorkQueue = () => {
                         <Badge variant="default" size="sm">Normal</Badge>
                       )}
 
-                      {/* Supervisor Quick Priority Edit Button */}
-                      {isSupervisorOrAdmin && (
+                      {/* Tombol prioritas cepat untuk admin/owner */}
+                      {isAdminOrOwner && (
                         <button
                           onClick={() => handleOpenPriorityModal(item)}
                           title="Klik untuk ubah prioritas SPK ini"
@@ -575,7 +575,7 @@ export const WorkQueue = () => {
         </div>
       </Modal>
 
-      {/* Modal Supervisor Priority Manager */}
+      {/* Modal Prioritas untuk admin/owner */}
       <Modal
         isOpen={isPriorityModalOpen}
         onClose={() => setIsPriorityModalOpen(false)}
