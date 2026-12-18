@@ -1,193 +1,213 @@
 import React, { useEffect, useState } from 'react';
-import { PackageSearch, CheckCircle2, Clock, FileText, Check } from 'lucide-react';
+import { PackageSearch, Check, Clock, FileText, X, AlertCircle } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
-import { Modal } from '../components/ui/Modal';
 import { Input } from '../components/ui/Input';
 
 export const MaterialModul = () => {
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
-
-  // Modal State
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedSpk, setSelectedSpk] = useState(null);
-  const [catatan, setCatatan] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [selectedId, setSelectedId] = useState('');
+  const [draft, setDraft] = useState({});
+  const [savingId, setSavingId] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const loadData = async () => {
     try {
       setLoading(true);
+      setErrorMsg('');
       const res = await apiRequest('/material/waiting');
       setMaterials(res || []);
     } catch (err) {
-      console.error('Error fetching materials:', err);
+      setErrorMsg(err.message || 'Gagal memuat antrean material.');
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useEffect(() => { loadData(); }, []);
 
-  const handleOpenConfirm = (m) => {
-    setSelectedSpk(m);
-    setCatatan('');
-    setIsModalOpen(true);
-  };
+  const selected = materials.find((m) => String(m.spk_id) === String(selectedId)) || null;
 
-  const handleMarkOrdered = async (m) => {
+  const belumReady = materials.flatMap((m) =>
+    (m.proses || [])
+      .filter((p) => !p.material_ready)
+      .map((p) => ({ spk_id: m.spk_id, nomor_spk: m.nomor_spk, nama_customer: m.nama_customer, ...p }))
+  );
+
+  const simpanProses = async (proc, body) => {
     try {
-      await apiRequest(`/material/${m.spk_id}/ordered`, { method: 'POST', body: { catatan: 'Material belum tersedia, sudah dipesan.' } });
-      loadData();
+      setSavingId(proc.routing_id);
+      setErrorMsg('');
+      await apiRequest(`/material/proses/${proc.routing_id}`, { method: 'PUT', body });
+      await loadData();
     } catch (err) {
-      alert(err.message || 'Gagal menandai material dipesan.');
-    }
-  };
-
-  const handleConfirmReady = async () => {
-    if (!selectedSpk) return;
-    try {
-      setSubmitting(true);
-      await apiRequest(`/material/${selectedSpk.spk_id}/ready`, {
-        method: 'POST',
-        body: { catatan: catatan || 'Material lengkap dan siap.' }
-      });
-      setIsModalOpen(false);
-      loadData();
-    } catch (err) {
-      alert(err.message || 'Gagal konfirmasi material.');
+      setErrorMsg(err.message || 'Gagal menyimpan material proses.');
     } finally {
-      setSubmitting(false);
+      setSavingId('');
     }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold font-heading text-slate-900 dark:text-white flex items-center gap-2.5">
             <PackageSearch className="h-7 w-7 text-emerald-500" />
-            <span>Modul Verifikasi Material</span>
+            <span>Modul Material</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Daftar SPK yang sedang menunggu kedatangan bahan baku / material.
+            Klik SPK untuk melihat prosesnya. Isi material per proses bila perlu, lalu tandai Ready atau Belum Ready. SPK lanjut produksi hanya bila semua proses ready.
           </p>
         </div>
+        <Button variant="outline" onClick={loadData} disabled={loading}>
+          <span>Segarkan</span>
+        </Button>
       </div>
 
-      <Card className="overflow-hidden p-0">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
-            <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading border-b border-slate-200 dark:border-slate-800">
-              <tr>
-                <th className="py-3.5 px-4">Prioritas</th>
-                <th className="py-3.5 px-4">Nomor SPK</th>
-                <th className="py-3.5 px-4">Customer</th>
-                <th className="py-3.5 px-4">Jenis Material</th>
-                <th className="py-3.5 px-4">Status Material</th>
-                <th className="py-3.5 px-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {loading ? (
-                <tr>
-                  <td colSpan="6" className="py-8 text-center text-slate-400">Memuat data antrean material...</td>
-                </tr>
-              ) : materials.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="py-12 text-center">
-                    <CheckCircle2 className="h-10 w-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-                    <p className="text-slate-500 dark:text-slate-400 font-medium">Semua SPK sudah terpenuhi materialnya.</p>
-                  </td>
-                </tr>
-              ) : (
-                materials.map((m) => (
-                  <tr key={m.material_log_id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors">
-                    <td className="py-4 px-4">
-                      {m.prioritas_label ? (
-                        <Badge variant="danger" size="sm" className="font-bold">{m.prioritas_label}</Badge>
-                      ) : (
-                        <Badge variant="default" size="sm">Normal</Badge>
-                      )}
-                    </td>
-                    <td className="py-4 px-4 font-heading font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-slate-400" />
-                      {m.nomor_spk}
-                    </td>
-                    <td className="py-4 px-4 font-medium">
-                      {m.nama_customer}
-                    </td>
-                    <td className="py-4 px-4 font-medium">
-                      {m.jenis_material || '-'}
-                      {m.gambar_kerja && (
-                        <div className="text-[11px] text-slate-400 truncate max-w-[180px]">{m.gambar_kerja}</div>
-                      )}
-                    </td>
-                    <td className="py-4 px-4">
-                      <div className={`flex items-center gap-1.5 font-medium w-max px-2.5 py-1 rounded-md ${m.status_material === 'ordered' ? 'text-brand-600 bg-brand-50 dark:bg-brand-500/10' : 'text-amber-500 bg-amber-50 dark:bg-amber-500/10'}`}>
-                        <Clock className="h-4 w-4" />
-                        <span>{m.status_material === 'ordered' ? 'Material Dipesan' : 'Menunggu Material'}</span>
-                      </div>
-                    </td>
-                    <td className="py-4 px-4 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        {m.status_material !== 'ordered' && (
-                          <Button size="sm" variant="outline" onClick={() => handleMarkOrdered(m)}>
-                            <span>Pesan Material</span>
-                          </Button>
-                        )}
-                        <Button size="sm" onClick={() => handleOpenConfirm(m)} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                          <Check className="h-4 w-4" />
-                          <span>Tandai Material Ready</span>
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+      {errorMsg && (
+        <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 shrink-0" />
+          <span className="font-medium">{errorMsg}</span>
         </div>
+      )}
+
+      <Card className="p-5">
+        <h2 className="text-base font-bold font-heading text-slate-900 dark:text-white mb-1">
+          Belum Ready ({belumReady.length})
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-4">
+          Daftar proses yang materialnya belum ready lintas SPK. Klik item untuk membuka SPK terkait.
+        </p>
+        {belumReady.length === 0 ? (
+          <p className="text-sm text-slate-500 dark:text-slate-400">Tidak ada material proses yang tertunda.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {belumReady.map((p) => (
+              <button
+                key={p.routing_id}
+                type="button"
+                onClick={() => setSelectedId(p.spk_id)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-500/20 transition-colors"
+              >
+                <Clock className="h-3.5 w-3.5" />
+                <span>{p.nomor_spk} • {p.nama_proses}{p.material_proses ? ` • ${p.material_proses}` : ''}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </Card>
 
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        title="Konfirmasi Material Ready"
-      >
-        <div className="space-y-4">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Anda akan mengonfirmasi ketersediaan material untuk SPK <strong className="text-slate-900 dark:text-white">{selectedSpk?.nomor_spk}</strong>. 
-            Setelah dikonfirmasi, SPK ini akan <strong>otomatis masuk ke antrean kerja (Work Queue)</strong> departemen pertama sesuai routingnya.
-          </p>
-
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 font-heading mb-1.5">
-              Catatan Penerimaan (Opsional)
-            </label>
-            <textarea
-              rows={3}
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-sm p-3 focus:ring-2 focus:ring-brand-500 focus:outline-none"
-              placeholder="Catat kondisi material, jumlah, atau nomor surat jalan supplier jika perlu..."
-            />
+      {loading ? (
+        <div className="p-8 text-center text-slate-500">Memuat antrean material...</div>
+      ) : materials.length === 0 ? (
+        <Card className="p-8 text-center text-slate-500">Semua SPK sudah terpenuhi materialnya.</Card>
+      ) : (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <div className="lg:col-span-1 space-y-3">
+            {materials.map((m) => {
+              const aktif = String(selectedId) === String(m.spk_id);
+              return (
+                <button
+                  key={m.spk_id}
+                  type="button"
+                  onClick={() => setSelectedId(m.spk_id)}
+                  className={`w-full text-left p-4 rounded-xl border transition-all ${aktif ? 'border-brand-500 bg-brand-50/60 dark:bg-brand-950/20 shadow-sm' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-brand-300 dark:hover:border-brand-800'}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold font-heading text-slate-900 dark:text-white flex items-center gap-2 min-w-0">
+                      <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                      <span className="truncate">{m.nomor_spk}</span>
+                    </span>
+                    <Badge variant={m.belum_count > 0 ? 'warning' : 'success'} size="sm">
+                      {m.ready_count || 0}/{m.total_proses || (m.proses || []).length} Ready
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">{m.nama_customer || '-'}</p>
+                  <p className="text-xs text-slate-400 mt-1">
+                    {m.jenis_material || 'Jenis material belum diisi'}
+                    {m.tanggal_deadline ? ` • Tenggat: ${new Date(m.tanggal_deadline).toLocaleDateString('id-ID')}` : ''}
+                  </p>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
-            <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-              Batal
-            </Button>
-            <Button onClick={handleConfirmReady} loading={submitting} className="bg-emerald-600 hover:bg-emerald-700 text-white">
-              Ya, Material Ready
-            </Button>
+          <div className="lg:col-span-2">
+            {selected ? (
+              <Card className="p-5">
+                <div className="flex items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-bold font-heading text-slate-900 dark:text-white truncate">{selected.nomor_spk}</h2>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">{selected.nama_customer || '-'}</p>
+                    {selected.jenis_material && <p className="text-xs text-slate-400 mt-0.5">Material utama: {selected.jenis_material}</p>}
+                    {selected.gambar_kerja && <p className="text-xs text-slate-400 mt-0.5 truncate">Gambar kerja: {selected.gambar_kerja}</p>}
+                  </div>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setSelectedId('')}>
+                    <X className="h-4 w-4" />
+                    <span>Keluar</span>
+                  </Button>
+                </div>
+
+                <div className="space-y-3">
+                  {(selected.proses || []).map((p) => {
+                    const draftVal = draft[p.routing_id] !== undefined ? draft[p.routing_id] : (p.material_proses || '');
+                    const sibuk = savingId === p.routing_id;
+                    return (
+                      <div key={p.routing_id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className="flex items-center justify-center h-8 w-8 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold font-heading text-sm shrink-0">{p.urutan_ke}</span>
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-900 dark:text-white text-sm font-heading truncate">{p.nama_proses}</p>
+                              <p className="text-xs text-slate-500">{p.tipe === 'internal' ? 'Proses Internal' : 'Subcont / Vendor Luar'}</p>
+                            </div>
+                          </div>
+                          <Badge variant={p.material_ready ? 'success' : 'warning'} size="sm">{p.material_ready ? 'Ready' : 'Belum Ready'}</Badge>
+                        </div>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <div className="flex-1 min-w-0">
+                            <Input
+                              label="Material Proses Ini (Opsional)"
+                              placeholder="Contoh: Plat 3mm, baut M8, dll."
+                              value={draftVal}
+                              onChange={(e) => setDraft((prev) => ({ ...prev, [p.routing_id]: e.target.value }))}
+                            />
+                          </div>
+                          <div className="flex items-end gap-2 shrink-0">
+                            <Button type="button" size="sm" variant="outline" disabled={sibuk} onClick={() => simpanProses(p, { material_proses: draftVal || null })}>
+                              <span>Simpan Material</span>
+                            </Button>
+                            {p.material_ready ? (
+                              <Button type="button" size="sm" variant="outline" disabled={sibuk} onClick={() => simpanProses(p, { material_ready: false })}>
+                                <span>Belum Ready</span>
+                              </Button>
+                            ) : (
+                              <Button type="button" size="sm" disabled={sibuk} loading={sibuk} onClick={() => simpanProses(p, { material_ready: true })} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+                                <Check className="h-4 w-4" />
+                                <span>Ready</span>
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {(selected.proses || []).length === 0 && (
+                    <p className="text-sm text-slate-500 dark:text-slate-400">SPK ini belum punya routing proses.</p>
+                  )}
+                </div>
+              </Card>
+            ) : (
+              <Card className="p-8 text-center text-slate-500">
+                Pilih SPK di kiri untuk mengisi material per proses.
+              </Card>
+            )}
           </div>
         </div>
-      </Modal>
+      )}
     </div>
   );
 };
