@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   BarChart3,
@@ -11,16 +11,11 @@ import {
   Filter,
   RefreshCw,
   FileText,
-  Truck,
   Building2,
   Layers,
   ArrowUpRight,
   ShieldCheck,
   Package,
-  Users,
-  Award,
-  Zap,
-  Star
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
 import { Card } from '../components/ui/Card';
@@ -30,16 +25,16 @@ import { Input } from '../components/ui/Input';
 
 export const Reports = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const tabFromUrl = searchParams.get('tab') || 'operator';
+  const tabFromUrl = searchParams.get('tab') || 'audit';
   const [reportData, setReportData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState(tabFromUrl); // 'operator', 'vendor', 'audit'
+  const [activeTab, setActiveTab] = useState(tabFromUrl); // hanya 'audit'
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['operator', 'vendor', 'audit'].includes(tabParam)) {
+    if (tabParam && ['audit'].includes(tabParam)) {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -133,7 +128,7 @@ export const Reports = () => {
             <span>Laporan & Analitik Manufaktur (Executive Reports)</span>
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Wawasan terpusat efisiensi siklus pabrik, kinerja operator lantai produksi, dan evaluasi vendor eksternal.
+            Wawasan terpusat efisiensi siklus pabrik dan audit trail SPK.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
@@ -150,29 +145,6 @@ export const Reports = () => {
 
       {/* Navigation Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 dark:border-slate-800 pb-2">
-        <button
-          onClick={() => handleTabChange('operator')}
-          className={`px-4 py-2 rounded-xl text-sm font-bold font-heading flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'operator'
-              ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25 dark:bg-brand-500'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <Users className="h-4 w-4" />
-          <span>2. Kinerja Operator Produksi</span>
-        </button>
-
-        <button
-          onClick={() => handleTabChange('vendor')}
-          className={`px-4 py-2 rounded-xl text-sm font-bold font-heading flex items-center gap-2 transition-all whitespace-nowrap ${
-            activeTab === 'vendor'
-              ? 'bg-brand-600 text-white shadow-md shadow-brand-500/25 dark:bg-brand-500'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-          }`}
-        >
-          <Truck className="h-4 w-4" />
-          <span>3. Evaluasi Vendor Subcont</span>
-        </button>
 
         <button
           onClick={() => handleTabChange('audit')}
@@ -183,124 +155,10 @@ export const Reports = () => {
           }`}
         >
           <FileText className="h-4 w-4" />
-          <span>4. Audit Trail SPK Global</span>
+          <span>Audit Trail SPK Global</span>
         </button>
       </div>
 
-      {/* TAB 2: OPERATOR PERFORMANCE */}
-      {activeTab === 'operator' && (
-        <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h2 className="text-lg font-bold font-heading text-slate-900 dark:text-white flex items-center gap-2">
-                <Users className="h-5 w-5 text-brand-500" />
-                <span>Matriks Produktivitas Karyawan (Lantai Produksi)</span>
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Kalkulasi menggunakan <strong>Kredit SPK Proporsional</strong> dan <strong>Durasi Aktual per Sesi Kerja</strong>.
-              </p>
-            </div>
-            <Badge variant="primary" size="sm">Akumulasi Sesi & Proporsional</Badge>
-          </div>
-
-          <Card className="overflow-hidden p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
-                <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading border-b border-slate-200 dark:border-slate-800">
-                  <tr>
-                    <th className="py-3.5 px-4">Nama Karyawan</th>
-                    <th className="py-3.5 px-4">Stasiun Kerja / Departemen</th>
-                    <th className="py-3.5 px-4 text-center">SPK Selesai (Proporsional)</th>
-                    <th className="py-3.5 px-4 text-center">Total Jam Kerja Aktual</th>
-                    <th className="py-3.5 px-4 text-center">Rerata / Sesi</th>
-                    <th className="py-3.5 px-4 text-center">Total Sesi</th>
-                    <th className="py-3.5 px-4 text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {(reportData?.operatorPerformance || []).map((op) => (
-                    <tr key={op.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold font-heading text-slate-900 dark:text-white">{op.nama}</div>
-                        <div className="text-xs text-brand-600 dark:text-brand-400 font-mono">{op.nomor_induk || op.role}</div>
-                      </td>
-                      <td className="py-3.5 px-4 font-medium text-slate-700 dark:text-slate-300">
-                        {op.departemen}
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-white">
-                        <span className="text-base text-brand-600 dark:text-brand-400 font-heading">{op.tasks_completed}</span>
-                        <span className="text-xs font-normal text-slate-400 ml-1">SPK</span>
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <span className="font-bold text-slate-900 dark:text-white">{op.total_hours || (op.total_minutes ? (op.total_minutes / 60).toFixed(1) : '0')}</span>
-                        <span className="text-xs text-slate-400 ml-1">Jam</span>
-                        <div className="text-[11px] text-slate-400 font-mono">({op.total_minutes || 0} mnt)</div>
-                      </td>
-                      <td className="py-3.5 px-4 text-center text-xs font-mono font-semibold">
-                        {op.avg_time_minutes} Menit
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-semibold text-slate-700 dark:text-slate-300">
-                        {op.total_sessions || '-'}
-                      </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <Badge variant="success" size="sm">Aktif Bekerja</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      )}
-
-      {/* TAB 3: VENDOR SUBCONT EVALUATION */}
-      {activeTab === 'vendor' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold font-heading text-slate-900 dark:text-white flex items-center gap-2">
-              <Truck className="h-5 w-5 text-brand-500" />
-              <span>Evaluasi & Performa Rekanan Subcontractor (Vendor Eksternal)</span>
-            </h2>
-          </div>
-
-          <Card className="overflow-hidden p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm text-slate-600 dark:text-slate-300">
-                <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading border-b border-slate-200 dark:border-slate-800">
-                  <tr>
-                    <th className="py-3.5 px-4">Kode & Nama Vendor</th>
-                    <th className="py-3.5 px-4">Spesialisasi Pengerjaan</th>
-                    <th className="py-3.5 px-4 text-center">Total Order Subcont</th>
-                    <th className="py-3.5 px-4 text-center">Rerata Waktu Pengerjaan</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                  {(reportData?.vendorPerformance || []).map((vnd) => (
-                    <tr key={vnd.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-850/50 transition-colors">
-                      <td className="py-3.5 px-4">
-                        <div className="font-bold font-heading text-slate-900 dark:text-white">{vnd.nama}</div>
-                        <div className="text-xs font-mono text-indigo-600 dark:text-indigo-400">{vnd.kode}</div>
-                      </td>
-                      <td className="py-3.5 px-4 font-medium text-slate-700 dark:text-slate-300">
-                        <Badge variant="purple" size="sm">{vnd.jenis_proses}</Badge>
-                      </td>
-                      <td className="py-3.5 px-4 text-center font-bold text-slate-900 dark:text-white">
-                        {vnd.total_orders} Kali
-                      </td>
-                      <td className="py-3.5 px-4 text-center text-xs font-mono">
-                        {vnd.avg_days} Hari Kerja
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </div>
-      )}
-
-      {/* TAB 4: AUDIT TRAIL GLOBAL SPK */}
       {activeTab === 'audit' && (
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

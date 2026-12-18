@@ -28,7 +28,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
   const location = useLocation();
   const role = user?.role || 'operator';
 
-  // Navigation Items Definition with Role Permissions (6 Roles)
+  // Navigation Items Definition with Role Permissions (4 Roles)
   const navItems = [
     {
       title: 'DASHBOARD & MONITORING',
@@ -59,19 +59,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
       roles: ['owner', 'admin_produksi', 'engineering'],
       items: [
         {
-          name: '2. Kinerja Operator',
-          path: '/reports?tab=operator',
-          icon: Users,
-          roles: ['owner', 'admin_produksi', 'engineering'],
-        },
-        {
-          name: '3. Evaluasi Vendor',
-          path: '/reports?tab=vendor',
-          icon: Truck,
-          roles: ['owner', 'admin_produksi', 'engineering'],
-        },
-        {
-          name: '4. Audit Trail SPK',
+          name: 'Audit Trail SPK',
           path: '/reports?tab=audit',
           icon: FileText,
           roles: ['owner', 'admin_produksi', 'engineering'],
@@ -80,13 +68,13 @@ export const Sidebar = ({ isOpen, onClose }) => {
     },
     {
       title: 'OPERASIONAL PRODUKSI',
-      roles: ['admin_produksi', 'engineering', 'operator'],
+      roles: ['admin_produksi', 'engineering', 'operator', 'owner'],
       items: [
         {
           name: 'Registrasi SPK',
           path: '/spk-register',
           icon: FileSignature,
-          roles: ['owner', 'admin_produksi', 'engineering'],
+          roles: ['admin_produksi'],
         },
         {
           name: 'Pelacakan & Timeline SPK',
@@ -104,7 +92,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
           name: 'Work Queue (Antrean Kerja)',
           path: '/work-queue',
           icon: PlaySquare,
-          roles: ['operator', 'admin_produksi', 'engineering'],
+          roles: ['operator', 'admin_produksi'],
         },
         {
           name: 'Monitoring Operator (Hari Ini)',
@@ -116,7 +104,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
           name: 'Modul Subcont (Vendor)',
           path: '/subcont',
           icon: Building2,
-          roles: ['owner', 'admin_produksi', 'engineering'],
+          roles: ['owner', 'admin_produksi'],
         },
         {
           name: 'Quality Control (QC)',
@@ -140,44 +128,44 @@ export const Sidebar = ({ isOpen, onClose }) => {
     },
     {
       title: 'PENGATURAN MASTER DATA',
-      roles: ['owner', 'admin_produksi', 'engineering'],
+      roles: ['admin_produksi', 'engineering'],
       items: [
         {
           name: 'Manajemen User',
           path: '/master/users',
           icon: Users,
-          roles: ['owner', 'admin_produksi'],
+          roles: ['admin_produksi'],
         },
         {
           name: 'Master Departemen',
           path: '/master/departemen',
           icon: Building2,
-          roles: ['owner', 'admin_produksi'],
+          roles: ['admin_produksi'],
         },
         {
           name: 'Master Proses (Dynamic)',
           path: '/master/proses',
           icon: Layers,
-          roles: ['owner', 'admin_produksi', 'engineering'],
+          roles: ['admin_produksi'],
         },
 
         {
           name: 'Master Karyawan',
           path: '/master/karyawan',
           icon: Users,
-          roles: ['owner', 'admin_produksi'],
+          roles: ['admin_produksi'],
         },
         {
           name: 'Master Customer',
           path: '/master/customers',
           icon: FolderTree,
-          roles: ['owner', 'admin_produksi', 'engineering'],
+          roles: ['admin_produksi'],
         },
         {
           name: 'Master Vendor Subcont',
           path: '/master/vendors',
           icon: Truck,
-          roles: ['owner', 'admin_produksi', 'engineering'],
+          roles: ['admin_produksi'],
         },
       ],
     },
