@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, User, Activity, AlertCircle, ArrowRight, Sun, Moon } from 'lucide-react';
+import { Lock, User, Activity, AlertCircle, ArrowRight, Sun, Moon, Eye, EyeOff } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useThemeStore } from '../store/useThemeStore';
 import { apiRequest } from '../services/api';
@@ -12,6 +12,7 @@ export const Login = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -99,12 +100,23 @@ export const Login = () => {
             <Input
               id="password"
               label="Kata Sandi / Password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               placeholder="Masukkan kata sandi"
               icon={Lock}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              rightIcon={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  title={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              }
             />
 
             <Button
