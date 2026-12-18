@@ -20,6 +20,7 @@ import {
   X,
   PanelLeftClose,
   Archive,
+  PenTool,
 } from 'lucide-react';
 import { useAuthStore } from '../../store/useAuthStore';
 
@@ -81,6 +82,12 @@ export const Sidebar = ({ isOpen, onClose }) => {
           path: '/spk-tracking',
           icon: FileText,
           roles: ['owner', 'admin_produksi', 'engineering'],
+        },
+        {
+          name: 'Modul Desain',
+          path: '/desain',
+          icon: PenTool,
+          roles: ['engineering'],
         },
         {
           name: 'Modul Material',

@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS mesin (
 CREATE TABLE IF NOT EXISTS spk (
   id TEXT PRIMARY KEY, nomor_spk TEXT NOT NULL UNIQUE, customer_id TEXT NOT NULL REFERENCES customers(id),
   tanggal_input TEXT NOT NULL DEFAULT (datetime('now')), prioritas_id TEXT REFERENCES prioritas(id),
-  catatan_engineering TEXT, jenis_material TEXT, gambar_kerja TEXT,
+  catatan_engineering TEXT, jenis_material TEXT, gambar_kerja TEXT, status_desain TEXT NOT NULL DEFAULT 'selesai' CHECK (status_desain IN ('belum','proses','selesai')), catatan_desain TEXT,
   status_umum TEXT NOT NULL DEFAULT 'waiting_material'
     CHECK (status_umum IN ('waiting_engineering','waiting_material','in_production','qc_inspection','delivery','in_transit','closed')),
   tanggal_deadline TEXT,

@@ -80,6 +80,33 @@ exports.setRouting = async (req, res) => {
   }
 };
 
+// PUT /api/spk/:id/desain — Engineering: belum -> proses (keterangan opsional) -> selesai.
+exports.setDesain = async (req, res) => {
+  const { status_desain, catatan_desain } = req.body;
+  if (!['proses', 'selesai'].includes(status_desain)) {
+    return res.status(400).json({ success: false, message: 'status_desain harus proses atau selesai.' });
+  }
+  try {
+    const cur = await db.query('SELECT status_desain FROM spk WHERE id = $1 AND deleted_at IS NULL', [req.params.id]);
+    if (!cur.rows.length) return res.status(404).json({ success: false, message: 'SPK tidak ditemukan' });
+    const now = cur.rows[0].status_desain || 'belum';
+    if (status_desain === 'proses' && now !== 'belum') {
+      return res.status(400).json({ success: false, message: 'SPK ini sudah melewati tahap mulai desain.' });
+    }
+    if (status_desain === 'selesai' && now === 'selesai') {
+      return res.status(400).json({ success: false, message: 'Desain SPK ini sudah selesai.' });
+    }
+    await db.query(
+      'UPDATE spk SET status_desain = $1, catatan_desain = COALESCE($2, catatan_desain), updated_at = NOW() WHERE id = $3',
+      [status_desain, catatan_desain || null, req.params.id]
+    );
+    res.json({ success: true, message: status_desain === 'proses' ? 'Proses desain dimulai' : 'Desain selesai', data: { status_desain } });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+};
+
 exports.getAllSpk = async (req, res) => {
   try {
     const { rows } = await db.query(`

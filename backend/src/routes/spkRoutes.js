@@ -10,5 +10,6 @@ router.get('/', c.getAllSpk);
 router.get('/tracking', c.getTracking);
 router.get('/completed', checkRole(['owner', 'admin_produksi', 'engineering']), c.getCompletedSpk);
 router.put('/:id/routing', checkRole(['engineering', 'owner']), c.setRouting);
+router.put('/:id/desain', checkRole(['engineering', 'owner']), c.setDesain);
 router.get('/:id', c.getSpkDetail);
 module.exports = router;

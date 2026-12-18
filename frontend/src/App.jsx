@@ -14,6 +14,7 @@ import { MasterKaryawan } from './pages/MasterKaryawan';
 import { WorkQueue } from './pages/WorkQueue';
 import { SpkRegister } from './pages/SpkRegister';
 import { MaterialModul } from './pages/MaterialModul';
+import { DesainModul } from './pages/DesainModul';
 import { SubcontModul } from './pages/SubcontModul';
 import { QcModul } from './pages/QcModul';
 import { DeliveryModul } from './pages/DeliveryModul';
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="master/karyawan" element={<MasterKaryawan />} />
           <Route path="spk-register" element={<SpkRegister />} />
           <Route path="material" element={<MaterialModul />} />
+          <Route path="desain" element={<DesainModul />} />
           <Route path="work-queue" element={<WorkQueue />} />
           <Route path="subcont" element={<SubcontModul />} />
           <Route path="qc" element={<QcModul />} />
