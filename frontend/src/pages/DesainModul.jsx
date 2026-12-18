@@ -19,6 +19,7 @@ export const DesainModul = () => {
   const [catatan, setCatatan] = useState('');
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [detail, setDetail] = useState(null);
 
   const load = async () => {
     try {
@@ -42,6 +43,8 @@ export const DesainModul = () => {
     setSelected(s);
     setCatatan(s.catatan_desain || '');
     setErrorMsg('');
+    setDetail(null);
+    apiRequest(`/spk/${s.id}`).then((d) => setDetail(d)).catch(() => {});
   };
 
   const tutup = () => {
@@ -140,6 +143,21 @@ export const DesainModul = () => {
                 </div>
 
                 <div className="space-y-4">
+                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 p-3">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-heading mb-2">Alur Kerja dari Admin Produksi</p>
+                    {detail?.routing?.length ? (
+                      <ol className="space-y-1.5">
+                        {detail.routing.map((r) => (
+                          <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
+                            <span className="font-medium text-slate-800 dark:text-slate-100">{r.urutan_ke}. {r.nama_proses}</span>
+                            <span className="text-xs text-slate-400 shrink-0">{r.tanggal_mulai ? new Date(r.tanggal_mulai).toLocaleDateString('id-ID') : '-'} → {r.tanggal_selesai ? new Date(r.tanggal_selesai).toLocaleDateString('id-ID') : '-'}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : (
+                      <p className="text-sm text-slate-500 dark:text-slate-400">Belum ada alur kerja. SPK ini belum bisa desain selesai.</p>
+                    )}
+                  </div>
                   <Input
                     label="Keterangan Desain (Opsional)"
                     placeholder="Contoh: revisi gambar kerja, catatan toleransi, dll."
