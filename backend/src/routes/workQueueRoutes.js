@@ -5,8 +5,8 @@ const { verifyToken, checkRole } = require('../middlewares/auth');
 
 router.use(verifyToken);
 router.get('/', c.getWorkQueue);
-router.post('/start', c.startWork);
-router.post('/finish', c.finishWork);
-router.post('/pending', c.pendingWork);
+router.post('/start', checkRole(['operator', 'admin_produksi', 'owner']), c.startWork);
+router.post('/finish', checkRole(['operator', 'admin_produksi', 'owner']), c.finishWork);
+router.post('/pending', checkRole(['operator', 'admin_produksi', 'owner']), c.pendingWork);
 router.post('/priority', checkRole(['owner', 'admin_produksi']), c.setPriority);
 module.exports = router;
